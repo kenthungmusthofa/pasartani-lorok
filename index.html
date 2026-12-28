@@ -10,21 +10,21 @@
   <link rel="icon" type="image/svg+xml" href="./assets/img/icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
 
-  <!-- Google Fonts: Instrument Sans (Fieldfolk Editorial Neo-Grotesk), DM Sans & Space Grotesk -->
+  <!-- Google Fonts: Lora (Editorial Serif) x Inter (Clean UI & Tabular Data) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Sans:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 
   <!-- AOS (Animate On Scroll) CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
 
   <!-- Main Editorial Stylesheet -->
-  <link rel="stylesheet" href="./assets/css/styles.css">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=9">
 </head>
 <body>
   <a href="#konten-utama" class="skip-link">Loncat ke konten utama</a>
 
-  <!-- Bespoke Vector SVG Icon Sprite (37 Precision Icons, Zero Raw Unicode) -->
+  <!-- Bespoke Vector SVG Icon Sprite (38 Precision Icons, Zero Raw Unicode) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
     <symbol id="ico-leaf-brand" viewBox="0 0 24 24">
       <path d="M5 19C5 11.5 9.8 6.2 19 5c0 8.2-4.5 14-11.5 14H5Z" fill="currentColor" stroke="none" opacity="0.22"/>
@@ -211,6 +211,7 @@
     </div>
 
     <header class="site-header" id="navbar">
+      <div class="scroll-progress" id="scrollProgressBar" aria-hidden="true"></div>
       <div class="container site-header__inner">
         <a href="#beranda" class="brand" data-scroll-to="#beranda">
           <span class="brand__mark" aria-hidden="true">
@@ -356,9 +357,11 @@
 
     <main id="konten-utama">
       <!-- ====================================================================
-           2. HERO SECTION (Fieldfolk Split Editorial + Reserve-Aspect Banner)
+           2. HERO SECTION (Lora Editorial Display + Topographic Harvest Canvas)
            ==================================================================== -->
       <section class="hero" id="beranda" aria-labelledby="heroHeading">
+        <div class="hero__glow hero__glow--one" aria-hidden="true"></div>
+        <div class="hero__glow hero__glow--two" aria-hidden="true"></div>
         <div class="container">
           <div class="hero__top" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <div>
@@ -366,7 +369,9 @@
                 <svg class="ico ico--sm" aria-hidden="true"><use href="#ico-sprout"/></svg>
                 <span>PUSAT DATA RESMI 18 DESA • BPP &amp; PASAR KECAMATAN NGADIROJO</span>
               </span>
-              <h1 class="hero__title" id="heroHeading">HARGA TANI &amp; PASAR LOROK</h1>
+              <h1 class="hero__title" id="heroHeading">
+                Harga Tani &amp; <em>Pasar Lorok</em>
+              </h1>
             </div>
             <div class="hero__aside">
               <p class="hero__desc">
@@ -409,7 +414,7 @@
               <img
                 src="./assets/img/hero-komoditas.jpg"
                 alt="Hasil bumi padi gabah, cengkeh, kelapa, palawija, dan kakao petani 18 desa Kecamatan Ngadirojo Lorok"
-                class="hero__img"
+                class="hero__img parallax-img"
                 width="1240"
                 height="558"
                 fetchpriority="high"
@@ -429,7 +434,7 @@
                 </div>
                 <div class="hero-stat">
                   <span class="hero-stat__label">Kenaikan Tertinggi</span>
-                  <span class="hero-stat__value" id="statTopGainer">Cengkeh Kering</span>
+                  <span class="hero-stat__value" id="statTopGainer">Cengkeh Lalpari</span>
                   <span class="hero-stat__sub" id="statTopGainerDelta">+Rp 4.500 / kg</span>
                 </div>
                 <div class="hero-stat">
@@ -443,14 +448,25 @@
         </div>
       </section>
 
+      <!-- LIVE COMMODITY TICKER RIBBON (Dynamic Motion Strip) -->
+      <div class="live-ticker" aria-label="Pita harga komoditas berjalan">
+        <div class="live-ticker__badge">
+          <span class="live-ticker__pulse" aria-hidden="true"></span>
+          <span>Pantauan Subuh</span>
+        </div>
+        <div class="live-ticker__viewport">
+          <div class="live-ticker__track" id="liveTickerTrack"></div>
+        </div>
+      </div>
+
       <!-- ====================================================================
            3. FEATURE SECTION (Bento Overview Hub + 8 Interactive Modules)
            ==================================================================== -->
-      <section class="features-overview" id="fitur" aria-labelledby="fiturHeading">
+      <section class="features-overview bg-dots-warm" id="fitur" aria-labelledby="fiturHeading">
         <div class="container">
           <div class="section-head" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">LAYANAN DIGITAL TERPADU • KECAMATAN NGADIROJO</span>
-            <h2 class="section-title" id="fiturHeading">FITUR UTAMA PORTAL PASARTANI LOROK</h2>
+            <h2 class="section-title" id="fiturHeading">Fitur Utama Portal <em>PasarTani Lorok</em></h2>
             <p class="section-subtitle">
               Tujuh perangkat informasi harian yang dirancang ringan untuk layar HP Android petani maupun layar komputer balai penyuluhan dan koperasi desa.
             </p>
@@ -580,11 +596,11 @@
       </section>
 
       <!-- MODULE 3.1 (FR-1): DAFTAR HARGA KOMODITAS REAL-TIME -->
-      <section class="feature-section" id="harga">
+      <section class="feature-section bg-parchment-glow" id="harga">
         <div class="container">
           <div class="section-head" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">FR-01 • PANTAUAN HARGA TINGKAT KECAMATAN</span>
-            <h2 class="section-title">DAFTAR HARGA KOMODITAS HARI INI</h2>
+            <h2 class="section-title">Daftar Harga <em>Komoditas Hari Ini</em></h2>
             <p class="section-subtitle">
               Data dikumpulkan petugas Pos Pasar Terminal Ngadirojo, Pasar Induk Lorok, Sentra Hadiwarno, dan KUD Wiyoro setiap subuh tanpa perlu login akun.
             </p>
@@ -663,11 +679,11 @@
       </section>
 
       <!-- MODULE 3.2: PRAKIRAAN CUACA PERTANIAN, JENDELA JEMUR & ATURAN PUPUK -->
-      <section class="feature-section" id="cuaca-agroklimat">
+      <section class="feature-section bg-botanical-sage" id="cuaca-agroklimat">
         <div class="container">
           <div class="section-head" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">AGROKLIMAT KECAMATAN NGADIROJO • KOORDINAT -8.24, 111.32</span>
-            <h2 class="section-title">PREDIKSI CUACA, JAM JEMUR &amp; WAKTU PUPUK</h2>
+            <h2 class="section-title">Prediksi Cuaca, Jam Jemur &amp; <em>Waktu Pupuk</em></h2>
             <p class="section-subtitle">
               Prakiraan cuaca pertanian langsung untuk wilayah Ngadirojo Lorok agar petani tepat menentukan jam gelar jemuran panen dan jadwal tabur pupuk tanpa hanyut terkena hujan.
             </p>
@@ -678,19 +694,19 @@
             <div class="weather-advice-stack" id="weatherAdviceStack"></div>
           </div>
 
-          <h3 style="margin:0 0 14px;font-family:var(--font-display);font-size:0.9rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
-            Prakiraan Cuaca &amp; Rekomendasi Kerja Ladang 5 Hari ke Depan:
+          <h3 class="sub-block-heading" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
+            Prakiraan Cuaca &amp; Rekomendasi Kerja Ladang 5 Hari ke Depan
           </h3>
           <div class="forecast-5-grid" id="forecast5Grid"></div>
         </div>
       </section>
 
       <!-- MODULE 3.3: PROFIL, STRATEGI PANEN & DOSIS PUPUK 18 DESA KECAMATAN NGADIROJO -->
-      <section class="feature-section" id="desa-ngadirojo">
+      <section class="feature-section bg-terrace-contours" id="desa-ngadirojo">
         <div class="container">
           <div class="section-head" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">DIREKTORI RESMI 18 DESA • ACUAN KEMENTAN, PUSLITKOKA &amp; BSIP</span>
-            <h2 class="section-title">PANDUAN PANEN, STRATEGI &amp; PUPUK 18 DESA</h2>
+            <h2 class="section-title">Panduan Panen, Strategi &amp; <em>Pupuk 18 Desa</em></h2>
             <p class="section-subtitle">
               Pilih desa Anda di Kecamatan Ngadirojo (Bodag sampai Wonosobo) untuk melihat komoditas yang disarankan dipanen, takaran pupuk spesifik lokasi, karakter cuaca desa, dan strategi pasar.
             </p>
@@ -698,8 +714,8 @@
 
           <div class="control-panel" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <div class="control-row">
-              <div style="flex:1 1 260px;">
-                <label for="myVillageSelect" class="form-label" style="margin-bottom:5px;">Pilih Desa Saya (Tersimpan Otomatis di HP):</label>
+              <div style="flex:1 1 260px;min-width:0;">
+                <label for="myVillageSelect" class="form-label" style="margin-bottom:6px;">Pilih Desa Saya (Tersimpan Otomatis di HP):</label>
                 <select id="myVillageSelect" class="select-control" style="width:100%;"></select>
               </div>
               <div class="search-box" style="flex:1 1 280px;align-self:flex-end;">
@@ -720,20 +736,20 @@
 
           <div class="village-spotlight cut-card" id="villageSpotlightBox" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up"></div>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-            <h3 style="margin:0;font-family:var(--font-display);font-size:0.98rem;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;" id="villageCountHeading">Daftar Lengkap 18 Desa Kecamatan Ngadirojo</h3>
-            <span style="font-size:0.84rem;font-weight:600;color:var(--ink-secondary);">Ketuk kartu desa untuk memuat panduan penuh</span>
+          <div class="sub-block-bar">
+            <h3 class="sub-block-heading" style="margin:0;" id="villageCountHeading">Daftar Lengkap 18 Desa Kecamatan Ngadirojo</h3>
+            <span class="sub-block-hint">Ketuk kartu desa untuk memuat panduan penuh</span>
           </div>
           <div class="village-directory-grid" id="villageDirectoryGrid"></div>
         </div>
       </section>
 
       <!-- MODULE 3.4 (FR-3): REKOMENDASI WAKTU & LOKASI PEMASARAN PAGI HARI -->
-      <section class="feature-section" id="rekomendasi">
+      <section class="feature-section bg-apricot-aura" id="rekomendasi">
         <div class="container">
           <div class="section-head" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">FR-03 • PANDUAN PAGI SEBELUM BERANGKAT</span>
-            <h2 class="section-title">REKOMENDASI WAKTU &amp; LOKASI JUAL</h2>
+            <h2 class="section-title">Rekomendasi Waktu &amp; <em>Lokasi Jual</em></h2>
             <p class="section-subtitle">
               Pilih komoditas yang siap Anda angkut pagi ini untuk melihat perbandingan harga bersih setelah potongan ongkos kirim antar titik pasar di Ngadirojo dan Lorok.
             </p>
@@ -753,12 +769,12 @@
         </div>
       </section>
 
-      <!-- MODULE 3.5: ALUR JUAL PANEN & STANDAR MUTU (Fieldfolk (01)-(04) Split Layout) -->
-      <section class="feature-section" id="panduan-mutu">
+      <!-- MODULE 3.5: ALUR JUAL PANEN & STANDAR MUTU (Animated Dimensional Accordion) -->
+      <section class="feature-section bg-dots-warm" id="panduan-mutu">
         <div class="container">
           <div class="section-head" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">STANDAR TAKARAN &amp; RAFAKSI KECAMATAN</span>
-            <h2 class="section-title">DARI LADANG KE TIMBANGAN RESMI</h2>
+            <h2 class="section-title">Dari Ladang ke <em>Timbangan Resmi</em></h2>
             <p class="section-subtitle">
               Empat langkah praktis agar petani padi, palawija, cengkeh, kelapa, dan kakao di Lorok memperoleh harga bersih tertinggi tanpa potongan timbangan sepihak.
             </p>
@@ -772,6 +788,7 @@
                 <img
                   src="./assets/img/petani-panen.jpg"
                   alt="Petani Kecamatan Ngadirojo membawa hasil panen kakao, cengkeh, dan jagung segar"
+                  class="parallax-img"
                   loading="lazy"
                   width="600"
                   height="460"
@@ -794,11 +811,11 @@
       </section>
 
       <!-- MODULE 3.6 (FR-2): KALENDER PASARAN JAWA & JADWAL PASAR TUMPAH -->
-      <section class="feature-section" id="pasar-tumpah">
+      <section class="feature-section bg-terrace-contours" id="pasar-tumpah">
         <div class="container">
           <div class="section-head" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">FR-02 • KALENDER PANCAWARA &amp; TITIK BONGKAR SUBUH</span>
-            <h2 class="section-title">JADWAL PASAR TUMPAH TERMINAL LOROK</h2>
+            <h2 class="section-title">Jadwal Pasar Tumpah <em>Terminal Lorok</em></h2>
             <p class="section-subtitle">
               Ketuk tanggal pada kalender 14 hari di bawah atau saring menurut hari pasaran Jawa (Legi, Pahing, Pon, Wage, Kliwon) untuk merencanakan jadwal jual hasil bumi.
             </p>
@@ -835,11 +852,11 @@
       </section>
 
       <!-- MODULE 3.7: KALKULATOR ESTIMASI HASIL PANEN & SIMULASI PENDAPATAN -->
-      <section class="feature-section" id="kalkulator">
+      <section class="feature-section bg-botanical-sage" id="kalkulator">
         <div class="container">
           <div class="section-head" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">ALAT HITUNG CEPAT PETANI</span>
-            <h2 class="section-title">KALKULATOR HASIL PANEN &amp; SELISIH PASAR</h2>
+            <h2 class="section-title">Kalkulator Hasil Panen &amp; <em>Selisih Pasar</em></h2>
             <p class="section-subtitle">
               Hitung perkiraan uang bersih yang Anda bawa pulang berdasarkan bobot panen, mutu keringan, dan pilihan lokasi pasar di Kecamatan Ngadirojo.
             </p>
@@ -887,7 +904,7 @@
                 <div style="font-size:0.85rem;font-weight:600;color:var(--up-text);margin-top:4px;" id="calcDiffNote">Selisih lebih untung dibanding titik terendah</div>
               </div>
 
-              <h3 style="margin:0 0 10px;font-family:var(--font-display);font-size:0.88rem;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;">Perbandingan Bersih di 4 Titik Serap Ngadirojo:</h3>
+              <h3 class="sub-block-heading" style="margin:0 0 10px;">Perbandingan Bersih di 4 Titik Serap Ngadirojo</h3>
               <div class="calc-market-rows" id="calcMarketBreakdown"></div>
 
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -907,11 +924,11 @@
       </section>
 
       <!-- MODULE 3.8: POSKO TIMBANG RESMI, MAKLUMAT BPP & SUMBER REFERENSI TERPERCAYA -->
-      <section class="feature-section" id="layanan-resmi">
+      <section class="feature-section bg-parchment-glow" id="layanan-resmi">
         <div class="container">
           <div class="section-head" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">LAYANAN PERTANIAN &amp; RUJUKAN ILMIAH RESMI</span>
-            <h2 class="section-title">POSKO TIMBANG, BPP &amp; SUMBER TERPERCAYA</h2>
+            <h2 class="section-title">Posko Timbang, BPP &amp; <em>Sumber Terpercaya</em></h2>
             <p class="section-subtitle">
               Daftar fasilitas timbang ulang gratis, gudang serap KUD, maklumat BPP Kecamatan Ngadirojo, serta lembaga rujukan resmi rekomendasi pupuk dan agroklimat.
             </p>
@@ -919,18 +936,18 @@
 
           <div class="official-grid">
             <div>
-              <h3 style="margin:0 0 16px;font-family:var(--font-display);font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">Titik Layanan &amp; Pos Timbang Resmi</h3>
+              <h3 class="sub-block-heading" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">Titik Layanan &amp; Pos Timbang Resmi</h3>
               <div class="facility-list" id="facilityList"></div>
             </div>
             <div>
-              <h3 style="margin:0 0 16px;font-family:var(--font-display);font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">Maklumat &amp; Info Resmi 18 Desa</h3>
+              <h3 class="sub-block-heading" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">Maklumat &amp; Info Resmi 18 Desa</h3>
               <div class="announcement-list" id="announcementList"></div>
             </div>
           </div>
 
           <div class="references-box" id="sumber-resmi" data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
             <span class="section-eyebrow">DASAR ILMIAH &amp; PEDOMAN TEKNIS RESMI</span>
-            <h3 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.3rem;font-weight:600;text-transform:uppercase;letter-spacing:-0.015em;">Sumber Referensi Terpercaya Rekomendasi Panen, Cuaca &amp; Pupuk</h3>
+            <h3 class="references-box__title">Sumber Referensi Terpercaya Rekomendasi Panen, Cuaca &amp; Pupuk</h3>
             <p style="margin:0;font-size:0.92rem;color:var(--ink-secondary);">
               Seluruh takaran pupuk, batas kadar air, pengendalian hama terpadu (PHT), dan pembagian zona 18 desa pada portal ini disusun merujuk pada pedoman lembaga resmi berikut:
             </p>
@@ -939,11 +956,12 @@
         </div>
       </section>
 
-      <!-- EDITORIAL CLOSING SHOWCASE (Fieldfolk "READY FOR A DAY AT THE FARM?") -->
-      <section class="closing-showcase" id="galeri-penutup">
+      <!-- EDITORIAL CLOSING SHOWCASE -->
+      <section class="closing-showcase bg-apricot-aura" id="galeri-penutup">
         <div class="container">
           <div data-aos="fade-up" data-aos-duration="600" data-aod="fade-up">
-            <h2 class="closing-showcase__title">SIAP BERANGKAT KE PASAR SUBUH?</h2>
+            <span class="section-eyebrow"> GERAKAN TANI MAKMUR LOROK • PACITAN</span>
+            <h2 class="closing-showcase__title">Siap Berangkat ke <em>Pasar Subuh?</em></h2>
             <p class="closing-showcase__sub">
               Simpan halaman ini ke layar utama HP Android Anda atau salin ringkasan harga pagi dan panduan desa untuk dibagikan ke kelompok tani dusun.
             </p>
@@ -966,15 +984,15 @@
 
           <div class="trio-gallery">
             <figure class="trio-card cut-trio-1 gsap-card" style="margin:0;">
-              <img src="./assets/img/pasar-subuh.jpg" alt="Aktivitas transaksi gabah dan rempah di Pasar Tumpah Subuh Terminal Ngadirojo Lorok" loading="lazy" width="420" height="460">
+              <img src="./assets/img/pasar-subuh.jpg" alt="Aktivitas transaksi gabah dan rempah di Pasar Tumpah Subuh Terminal Ngadirojo Lorok" class="parallax-img" loading="lazy" width="420" height="460">
               <figcaption class="trio-card__caption">Bongkar Muat Subuh Terminal Ngadirojo (04.15 WIB)</figcaption>
             </figure>
             <figure class="trio-card cut-trio-2 gsap-card" style="margin:0;">
-              <img src="./assets/img/hasil-bumi.jpg" alt="Petani perempuan Lorok memanen kelapa, sayuran, dan rimpang jahe segar" loading="lazy" width="420" height="460">
+              <img src="./assets/img/hasil-bumi.jpg" alt="Petani perempuan Lorok memanen kelapa, sayuran, dan rimpang jahe segar" class="parallax-img" loading="lazy" width="420" height="460">
               <figcaption class="trio-card__caption">Hasil Kebun Pesisir &amp; Lembah (Hadiwarno, Sidomulyo, Hadiluwih)</figcaption>
             </figure>
             <figure class="trio-card cut-trio-3 gsap-card" style="margin:0;">
-              <img src="./assets/img/petani-panen.jpg" alt="Sortasi panen kakao, cengkeh, dan jagung tingkat petani Kecamatan Ngadirojo" loading="lazy" width="420" height="460">
+              <img src="./assets/img/petani-panen.jpg" alt="Sortasi panen kakao, cengkeh, dan jagung tingkat petani Kecamatan Ngadirojo" class="parallax-img" loading="lazy" width="420" height="460">
               <figcaption class="trio-card__caption">Sentra Cengkeh &amp; Kakao Lereng Utara (Wonokarto, Wonoasri, Bogoharjo)</figcaption>
             </figure>
           </div>
@@ -983,7 +1001,7 @@
     </main>
 
     <!-- ======================================================================
-         4. FOOTER SECTION (4-Column Official Portal Footer + Fieldfolk Wordmark)
+         4. FOOTER SECTION (4-Column Official Portal Footer + Full-Width SVG Wordmark)
          ====================================================================== -->
     <footer class="site-footer" id="footer">
       <div class="container">
@@ -999,7 +1017,7 @@
               </span>
             </a>
             <p class="footer-statement">
-              PUSAT HARGA KOMODITAS, PRAKIRAAN CUACA TANI, DAN PANDUAN PUPUK 18 DESA SE-KECAMATAN NGADIROJO LOROK.
+              Pusat informasi harga komoditas, prakiraan cuaca agroklimat, dan panduan pupuk berimbang 18 desa se-Kecamatan Ngadirojo Lorok.
             </p>
             <button type="button" class="btn-split" id="btnShareSummaryFooter">
               <span class="btn-split__text">Salin Buletin Pagi</span>
@@ -1107,7 +1125,13 @@
           </div>
         </div>
 
-        <p class="footer-wordmark" aria-label="PasarTani">PASARTANI</p>
+        <!-- Edge-to-Edge Editorial Lora Wordmark SVG (Never clips or leaves dead space on mobile/desktop) -->
+        <div class="footer-wordmark-wrap" aria-label="PasarTani">
+          <svg class="footer-wordmark-svg" viewBox="0 0 760 106" role="img" aria-label="PasarTani">
+            <text x="380" y="92" text-anchor="middle" textLength="752" lengthAdjust="spacing" class="footer-wordmark-svg__shadow">PASARTANI</text>
+            <text x="380" y="89" text-anchor="middle" textLength="752" lengthAdjust="spacing" class="footer-wordmark-svg__fill">PASARTANI</text>
+          </svg>
+        </div>
 
         <div class="footer-bottom">
           <span>© 2026 PASARTANI NGADIROJO LOROK • PORTAL INFORMASI 18 DESA KECAMATAN NGADIROJO, KAB. PACITAN</span>
@@ -1150,7 +1174,7 @@
       <div class="modal-head">
         <div>
           <span class="section-eyebrow" id="appModalEyebrow">RINCIAN RESMI</span>
-          <h3 id="appModalTitle" style="margin:0;font-family:var(--font-display);font-size:1.35rem;font-weight:700;">Judul Rincian</h3>
+          <h3 id="appModalTitle" style="margin:0;font-family:var(--font-display);font-size:1.38rem;font-weight:700;">Judul Rincian</h3>
         </div>
         <button type="button" class="modal-close" id="btnCloseModal" aria-label="Tutup jendela rincian">
           <svg class="ico" aria-hidden="true"><use href="#ico-close"/></svg>
@@ -1170,7 +1194,7 @@
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
 
   <!-- Local Data & Application Controller -->
-  <script src="./assets/js/data.js"></script>
-  <script src="./assets/js/app.js"></script>
+  <script src="./assets/js/data.js?v=9"></script>
+  <script src="./assets/js/app.js?v=9"></script>
 </body>
 </html>

@@ -78,7 +78,8 @@
     let meta = match[2].trim();
     if (meta.includes("•")) {
       const parts = meta.split("•").map((s) => s.trim());
-      meta = `${parts[0].split(" ")[0]} • ${parts[1]}`;
+      const elev = parts[1].replace(/\s*-\s*/g, "-");
+      meta = `${parts[0].split(" ")[0]} • ${elev}`;
     }
     return { title: match[1].trim(), meta };
   }
@@ -483,6 +484,44 @@
       : formatTimeWIB(now);
     document.getElementById("statLastUpdated").textContent = shortTime;
     document.getElementById("syncTimestampText").textContent = state.lastSyncLabel;
+  }
+
+  /* ---------- Live Subuh Commodity Marquee Ribbon ---------- */
+
+  function renderLiveTicker() {
+    const track = document.getElementById("liveTickerTrack");
+    if (!track || !state.commodities.length) return;
+
+    const buildPass = (isClone) =>
+      state.commodities
+        .map((item) => {
+          const best = getBestMarketForCommodity(item);
+          const diff = item.price - item.prevPrice;
+          const deltaCls =
+            diff > 0 ? "ticker-chip__delta--up" : diff < 0 ? "ticker-chip__delta--down" : "ticker-chip__delta--flat";
+          const deltaTxt =
+            diff > 0
+              ? `+${Math.round(diff).toLocaleString("id-ID")}`
+              : diff < 0
+              ? `-${Math.round(Math.abs(diff)).toLocaleString("id-ID")}`
+              : "Stabil";
+          return `
+            <button
+              type="button"
+              class="ticker-chip"
+              data-action="detail-commodity"
+              data-id="${escapeHtml(item.id)}"
+              ${isClone ? 'tabindex="-1" aria-hidden="true"' : ""}
+            >
+              <span class="ticker-chip__name">${escapeHtml(shortCommodityPillName(item.name))}</span>
+              <span class="ticker-chip__price">${formatRupiah(best.price)}/${escapeHtml(item.unit)}</span>
+              <span class="ticker-chip__delta ${deltaCls}">${escapeHtml(deltaTxt)}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+    track.innerHTML = buildPass(false) + buildPass(true);
   }
 
   /* ---------- Weather & Agroklimat Engine (Open-Meteo Live + BMKG Fallback) ---------- */
@@ -1172,22 +1211,39 @@
     }
   }
 
-  /* ---------- Interactive (01)-(04) Quality Steps ---------- */
+  /* ---------- Interactive (01)-(04) Quality Steps (Smooth CSS-Grid Accordion) ---------- */
 
   function renderQualitySteps() {
     const guides = window.PASARTANI_DATA.qualityGuides;
     const box = document.getElementById("qualityStepsList");
+    if (!box) return;
+
+    const existingItems = box.querySelectorAll(".step-item");
+    if (existingItems.length === guides.length) {
+      existingItems.forEach((itemEl, idx) => {
+        const isOpen = idx === state.activeStepIndex;
+        itemEl.classList.toggle("is-open", isOpen);
+        const btn = itemEl.querySelector(".step-trigger");
+        if (btn) btn.setAttribute("aria-expanded", String(isOpen));
+      });
+      return;
+    }
+
     box.innerHTML = guides
       .map((g, idx) => {
         const isOpen = idx === state.activeStepIndex;
         return `
-          <div class="step-item">
+          <div class="step-item ${isOpen ? "is-open" : ""}">
             <button type="button" class="step-trigger" data-step-idx="${idx}" aria-expanded="${isOpen}">
-              <span class="step-num">(${escapeHtml(g.step)})</span>
+              <span class="step-num">${escapeHtml(g.step)}</span>
               <span class="step-heading">${escapeHtml(g.title)}</span>
               <span class="step-toggle-circle" aria-hidden="true">${svgIcon("plus", "ico--sm")}</span>
             </button>
-            <p class="step-body ${isOpen ? "" : "is-hidden"}">${escapeHtml(g.summary)}</p>
+            <div class="step-collapse">
+              <div class="step-collapse__inner">
+                <p class="step-body">${escapeHtml(g.summary)}</p>
+              </div>
+            </div>
           </div>
         `;
       })
@@ -1708,6 +1764,7 @@
       localStorage.setItem(SYNC_TIME_KEY, state.lastSyncLabel);
 
       renderHeroAndLiveHeader();
+      renderLiveTicker();
       renderCommodities(true);
       renderRecommendationSection(true);
       updateCalculator();
@@ -1794,11 +1851,19 @@
 
   function initHeaderScrollState() {
     const header = document.getElementById("navbar");
+    const progressBar = document.getElementById("scrollProgressBar");
     if (!header) return;
     const onScroll = () => {
-      header.classList.toggle("is-scrolled", window.scrollY > 18);
+      const y = window.scrollY || window.pageYOffset || 0;
+      header.classList.toggle("is-scrolled", y > 18);
+      if (progressBar) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = Math.min(1, Math.max(0, y / maxScroll));
+        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     onScroll();
   }
 
@@ -1852,6 +1917,28 @@
     }
 
     refreshScrollAnimations(".gsap-card");
+
+    if (window.gsap && window.ScrollTrigger && !prefersReduced) {
+      window.gsap.utils.toArray(".parallax-img").forEach((img) => {
+        const container = img.parentElement;
+        if (!container) return;
+        window.gsap.fromTo(
+          img,
+          { scale: 1.07, yPercent: -3.5 },
+          {
+            scale: 1.07,
+            yPercent: 3.5,
+            ease: "none",
+            scrollTrigger: {
+              trigger: container,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6
+            }
+          }
+        );
+      });
+    }
   }
 
   function refreshScrollAnimations(selector) {
@@ -2143,6 +2230,7 @@
 
   function renderAllDynamicViews() {
     renderHeroAndLiveHeader();
+    renderLiveTicker();
     renderCategoryPills();
     renderCommodities(false);
     renderWeatherSection(false);

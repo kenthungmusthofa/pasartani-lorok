@@ -838,22 +838,22 @@ window.PASARTANI_DATA = {
   qualityGuides: [
     {
       step: "01",
-      title: "CEK HARGA ACUAN, CUACA PAGI & HARI PASARAN JAM 04.00 WIB",
+      title: "Cek Harga Acuan, Cuaca Pagi & Hari Pasaran Pukul 04.00 WIB",
       summary: "Buka halaman ini dari HP sebelum memuat karung ke motor atau pikap. Cek peluang hujan siang dan bandingkan harga Terminal Ngadirojo dengan gudang KUD Wiyoro."
     },
     {
       step: "02",
-      title: "TAKAR KADAR AIR AGAR BEBAS POTONGAN RAFAKSI BERLEBIH",
+      title: "Takar Kadar Air Agar Bebas Potongan Rafaksi Berlebih",
       summary: "Gabah GKP standar kadar air maksimal 25%, Cengkeh Kering Lalpari 10-12% (dipatahkan bunyi renyah), Kakao Fermentasi maksimal 7.5%, dan Kopra Putih maksimal 6%."
     },
     {
       step: "03",
-      title: "DATANG DI JAM BONGKAR TENGKULAK BESAR (04.15 - 06.30 WIB)",
+      title: "Datang di Jam Bongkar Tengkulak Besar (04.15 - 06.30 WIB)",
       summary: "Di sekitar Terminal Ngadirojo Lorok, truk pembeli dari Ponorogo, Trenggalek, dan Blitar mulai menimbang pukul 04.15 WIB. Datang sebelum pukul 06.30 memberi posisi tawar tertinggi."
     },
     {
       step: "04",
-      title: "GUNAKAN POS TIMBANG ULANG RESMI BILA RAGU TIMBANGAN",
+      title: "Gunakan Pos Timbang Ulang Resmi Bila Ragu Timbangan",
       summary: "Petugas Pasar Kecamatan menyediakan timbangan duduk tera resmi di sisi timur Terminal Ngadirojo secara gratis. Timbang karung Anda terlebih dahulu supaya bobot bersih tercatat pasti."
     }
   ],
