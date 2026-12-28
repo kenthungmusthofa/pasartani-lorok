@@ -1,0 +1,18 @@
+{
+  "name": "PasarTani Ngadirojo Lorok - Portal Resmi Harga Tani & Pasar Tumpah",
+  "short_name": "PasarTani Lorok",
+  "description": "Pusat informasi resmi harga komoditas padi, palawija, cengkeh, kelapa, kakao, jadwal pasar tumpah Terminal Ngadirojo Lorok, dan kalkulator hasil panen.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FCF5EC",
+  "theme_color": "#EA501A",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "./assets/img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

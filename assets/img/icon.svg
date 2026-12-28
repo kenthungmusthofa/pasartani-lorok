@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="PasarTani Ngadirojo Lorok">
+  <rect width="256" height="256" rx="56" fill="#EA501A"/>
+  <path d="M56 184C56 126 102 72 188 64C188 136 146 184 82 184H56Z" fill="#FCF5EC"/>
+  <path d="M76 184C108 148 142 114 184 72" stroke="#EA501A" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="84" cy="94" r="20" fill="#FADDC7"/>
+</svg>
