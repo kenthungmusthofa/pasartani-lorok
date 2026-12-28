@@ -69,6 +69,211 @@
     return "cloud-sun";
   }
 
+  /* ---------- Custom Editorial Select Engine (Replaces Raw OS <select>) ---------- */
+
+  function parseOptionParts(rawText) {
+    const text = String(rawText || "").trim();
+    const match = text.match(/^(.*)\s+\(([^()]+)\)$/);
+    if (!match) return { title: text, meta: "" };
+    let meta = match[2].trim();
+    if (meta.includes("•")) {
+      const parts = meta.split("•").map((s) => s.trim());
+      meta = `${parts[0].split(" ")[0]} • ${parts[1]}`;
+    }
+    return { title: match[1].trim(), meta };
+  }
+
+  function shortCommodityPillName(name) {
+    return String(name || "")
+      .replace("Gabah Kering Panen (GKP)", "Gabah (GKP)")
+      .replace("Gabah Kering Giling (GKG)", "Gabah (GKG)")
+      .replace("Beras Medium Selepan Lokal", "Beras Medium")
+      .replace("Cengkeh Kering Lalpari Super", "Cengkeh Lalpari")
+      .replace("Cengkeh Basah Petik Kebun", "Cengkeh Basah")
+      .replace("Kakao Biji Kering Fermentasi", "Kakao Fermentasi")
+      .replace("Kakao Biji Basah / Asalan Kering", "Kakao Basah")
+      .replace("Kelapa Butir Tua Kupas Sabut", "Kelapa Butir")
+      .replace("Kopra Putih Kering Jemur", "Kopra Putih")
+      .replace("Jagung Pipil Kering Pakan", "Jagung Pipil")
+      .replace("Kedelai Lokal Biji Bersih", "Kedelai Lokal")
+      .replace("Singkong Segar & Gaplek Kering", "Singkong & Gaplek")
+      .replace("Kacang Tanah Ose (Kupas Kering)", "Kacang Tanah")
+      .replace("Jahe Emprit Segar Cuci Tanah", "Jahe Emprit")
+      .replace("Porang Umbi Bersih Kebun", "Porang Umbi")
+      .replace("Pisang Raja & Kepok Kuning Tua", "Pisang Raja");
+  }
+
+  function closeAllCustomSelects(exceptWrap = null) {
+    document.querySelectorAll(".cselect.is-open").forEach((wrap) => {
+      if (wrap === exceptWrap) return;
+      wrap.classList.remove("is-open");
+      const trig = wrap.querySelector(".cselect__trigger");
+      if (trig) trig.setAttribute("aria-expanded", "false");
+      const hostPanel = wrap.closest(".control-panel, .calc-form-card");
+      if (hostPanel) hostPanel.classList.remove("has-open-select");
+    });
+  }
+
+  function syncCustomSelect(selectEl) {
+    if (!selectEl) return;
+    let wrap = selectEl._cselectWrap;
+    if (!wrap || !wrap.isConnected) {
+      enhanceSelect(selectEl);
+      return;
+    }
+
+    const triggerVal = wrap.querySelector(".cselect__value-wrap");
+    const listEl = wrap.querySelector(".cselect__list");
+    const searchInput = wrap.querySelector(".cselect__search");
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+    const options = Array.from(selectEl.options);
+    const selectedOpt = options.find((o) => o.value === selectEl.value) || options[0];
+
+    if (selectedOpt && triggerVal) {
+      const { title, meta } = parseOptionParts(selectedOpt.textContent);
+      triggerVal.innerHTML = `
+        <span class="cselect__title">${escapeHtml(title)}</span>
+        ${meta ? `<span class="cselect__badge">${escapeHtml(meta)}</span>` : ""}
+      `;
+    }
+
+    const filtered = options.filter((o) => !query || o.textContent.toLowerCase().includes(query));
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="cselect__empty">Pilihan tidak ditemukan</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map((opt) => {
+        const isSel = opt.value === selectEl.value;
+        const { title, meta } = parseOptionParts(opt.textContent);
+        return `
+          <button
+            type="button"
+            class="cselect__option ${isSel ? "is-selected" : ""}"
+            role="option"
+            aria-selected="${isSel}"
+            data-val="${escapeHtml(opt.value)}"
+          >
+            <span class="cselect__opt-left">
+              <span class="cselect__check">${svgIcon("check", "ico--sm")}</span>
+              <span class="cselect__opt-title">${escapeHtml(title)}</span>
+            </span>
+            ${meta ? `<span class="cselect__opt-meta">${escapeHtml(meta)}</span>` : ""}
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  function enhanceSelect(selectEl) {
+    if (!selectEl) return;
+    if (selectEl._cselectWrap && selectEl._cselectWrap.isConnected) {
+      syncCustomSelect(selectEl);
+      return;
+    }
+
+    selectEl.classList.add("cselect__native");
+    selectEl.setAttribute("tabindex", "-1");
+
+    const wrap = document.createElement("div");
+    wrap.className = "cselect";
+    if (selectEl.getAttribute("style")) {
+      const inlineFlex = selectEl.style.flex;
+      const inlineWidth = selectEl.style.width;
+      if (inlineFlex) wrap.style.flex = inlineFlex;
+      if (inlineWidth) wrap.style.width = inlineWidth;
+    }
+
+    const hasSearch = selectEl.options.length >= 8;
+    const ariaLabel = selectEl.getAttribute("aria-label") || "Pilih opsi";
+
+    wrap.innerHTML = `
+      <button type="button" class="cselect__trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="${escapeHtml(ariaLabel)}">
+        <span class="cselect__value-wrap"></span>
+        <span class="cselect__chevron">${svgIcon("chevron-down", "ico--sm")}</span>
+      </button>
+      <div class="cselect__menu" role="listbox" data-lenis-prevent>
+        ${
+          hasSearch
+            ? `<div class="cselect__search-wrap">
+                 <span class="cselect__search-ico">${svgIcon("search", "ico--sm")}</span>
+                 <input type="search" class="cselect__search" placeholder="Ketik untuk mencari cepat..." aria-label="Filter daftar pilihan">
+               </div>`
+            : ""
+        }
+        <div class="cselect__list" data-lenis-prevent></div>
+      </div>
+    `;
+
+    selectEl.insertAdjacentElement("afterend", wrap);
+    selectEl._cselectWrap = wrap;
+
+    const trigger = wrap.querySelector(".cselect__trigger");
+    const listEl = wrap.querySelector(".cselect__list");
+    const searchInput = wrap.querySelector(".cselect__search");
+
+    if (selectEl.id) {
+      const linkedLabel = document.querySelector(`label[for="${selectEl.id}"]`);
+      if (linkedLabel && !linkedLabel._cselectBound) {
+        linkedLabel._cselectBound = true;
+        linkedLabel.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          trigger.focus();
+          trigger.click();
+        });
+      }
+    }
+
+    trigger.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const willOpen = !wrap.classList.contains("is-open");
+      closeAllCustomSelects(wrap);
+      wrap.classList.toggle("is-open", willOpen);
+      trigger.setAttribute("aria-expanded", String(willOpen));
+      const hostPanel = wrap.closest(".control-panel, .calc-form-card");
+      if (hostPanel) hostPanel.classList.toggle("has-open-select", willOpen);
+
+      if (willOpen) {
+        if (searchInput) {
+          searchInput.value = "";
+          syncCustomSelect(selectEl);
+          setTimeout(() => searchInput.focus(), 20);
+        }
+        const activeRow = listEl.querySelector(".cselect__option.is-selected");
+        if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+      }
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("click", (ev) => ev.stopPropagation());
+      searchInput.addEventListener("input", () => syncCustomSelect(selectEl));
+    }
+
+    listEl.addEventListener("click", (ev) => {
+      const optBtn = ev.target.closest(".cselect__option");
+      if (!optBtn) return;
+      ev.stopPropagation();
+      const newVal = optBtn.getAttribute("data-val");
+      if (selectEl.value !== newVal) {
+        selectEl.value = newVal;
+        selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      syncCustomSelect(selectEl);
+      closeAllCustomSelects();
+      trigger.focus();
+    });
+
+    syncCustomSelect(selectEl);
+  }
+
+  function enhanceAllSelects() {
+    document.querySelectorAll("select.select-control, select.form-input").forEach((sel) => {
+      enhanceSelect(sel);
+    });
+  }
+
   /* ---------- Utilities & Javanese Calendar Engine ---------- */
 
   function formatRupiah(num) {
@@ -489,6 +694,8 @@
         return `<button type="button" class="pill-btn ${active}" data-village-zone="${escapeHtml(z.key)}">${escapeHtml(z.label)}</button>`;
       })
       .join("");
+
+    syncCustomSelect(sel);
   }
 
   function mapVillageCropToCommodityId(cropName) {
@@ -875,16 +1082,15 @@
       )
       .join("");
 
-    const featuredIds = ["padi-gkp", "cengkeh-kering", "kakao-kering", "kelapa-butir", "kopra-putih", "jagung-pipil"];
     const pillsWrap = document.getElementById("recoQuickPills");
-    pillsWrap.innerHTML = featuredIds
-      .map((id) => {
-        const item = state.commodities.find((c) => c.id === id);
-        if (!item) return "";
-        const active = state.recoCommodityId === id ? "is-active" : "";
-        return `<button type="button" class="pill-btn ${active}" data-reco-id="${escapeHtml(id)}">${escapeHtml(item.name.split(" (")[0])}</button>`;
+    pillsWrap.innerHTML = state.commodities
+      .map((item) => {
+        const active = state.recoCommodityId === item.id ? "is-active" : "";
+        return `<button type="button" class="pill-btn ${active}" data-reco-id="${escapeHtml(item.id)}">${escapeHtml(shortCommodityPillName(item.name))}</button>`;
       })
       .join("");
+
+    syncCustomSelect(select);
   }
 
   function renderRecommendationSection(animateCards = false) {
@@ -1155,6 +1361,7 @@
       .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${formatRupiah(c.price)}/${escapeHtml(c.unit)})</option>`)
       .join("");
     sel.value = "padi-gkp";
+    syncCustomSelect(sel);
   }
 
   function updateCalculator() {
@@ -1436,6 +1643,7 @@
     );
 
     const sel = document.getElementById("offCommodity");
+    enhanceSelect(sel);
     sel.addEventListener("change", () => {
       const c = state.commodities.find((x) => x.id === sel.value);
       if (!c) return;
@@ -1549,6 +1757,7 @@
     const calcSel = document.getElementById("calcCommodity");
     if (calcSel) {
       calcSel.value = commodityId;
+      syncCustomSelect(calcSel);
       updateCalculator();
     }
     smoothScrollTo("#kalkulator");
@@ -1706,6 +1915,10 @@
     document.getElementById("btnBackToTop").addEventListener("click", () => smoothScrollTo("#beranda"));
 
     document.addEventListener("click", (e) => {
+      if (!e.target.closest(".cselect")) {
+        closeAllCustomSelects();
+      }
+
       const scrollLink = e.target.closest("[data-scroll-to]");
       if (scrollLink) {
         const targetSel = scrollLink.getAttribute("data-scroll-to");
@@ -1885,8 +2098,13 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (state.drawerOpen) closeNavDrawer(true);
-        else closeModal();
+        if (document.querySelector(".cselect.is-open")) {
+          closeAllCustomSelects();
+        } else if (state.drawerOpen) {
+          closeNavDrawer(true);
+        } else {
+          closeModal();
+        }
       }
     });
 
@@ -1946,6 +2164,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     hydrateData();
     renderAllDynamicViews();
+    enhanceAllSelects();
     bindEvents();
     initCardHoverGlow();
     initHeaderScrollState();
