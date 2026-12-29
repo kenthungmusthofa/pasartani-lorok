@@ -232,6 +232,7 @@
 
   let counterObserver = null;
   let highlightObserver = null;
+  let fadeUpObserver = null;
   let scanScheduled = false;
 
   function runCounter(el) {
@@ -240,21 +241,27 @@
     const target = Number(el.dataset.count);
     const prefix = el.dataset.prefix || "";
     const suffix = el.dataset.suffix || "";
-    const fmt = (n) => `${prefix}${Math.round(n).toLocaleString("id-ID")}${suffix}`;
+    const isRupiah = prefix.includes("Rp") && target >= 500;
+    const fmt = (n) => {
+      const val = isRupiah ? Math.round(n / 50) * 50 : Math.round(n);
+      return `${prefix}${val.toLocaleString("id-ID")}${suffix}`;
+    };
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!Number.isFinite(target) || reduced) {
-      if (Number.isFinite(target)) el.textContent = fmt(target);
+      if (Number.isFinite(target)) el.textContent = `${prefix}${Math.round(target).toLocaleString("id-ID")}${suffix}`;
       return;
     }
-    const dur = Number(el.dataset.duration) || 1250;
+    const dur = Number(el.dataset.duration) || (isRupiah ? 760 : 900);
     const start = performance.now();
-    el.textContent = fmt(0);
     const step = (now) => {
       const t = Math.min(1, (now - start) / dur);
-      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-      el.textContent = fmt(target * eased);
-      if (t < 1) requestAnimationFrame(step);
-      else el.textContent = fmt(target);
+      const eased = t === 1 ? 1 : 1 - Math.pow(1 - t, 3);
+      if (t < 1) {
+        el.textContent = fmt(target * eased);
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = `${prefix}${Math.round(target).toLocaleString("id-ID")}${suffix}`;
+      }
     };
     requestAnimationFrame(step);
   }
@@ -264,12 +271,14 @@
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const counters = document.querySelectorAll('[data-count]:not([data-counted="1"])');
     const highlights = document.querySelectorAll(
-      ".hero__title em:not(.is-highlighted), .section-title em:not(.is-highlighted), .closing-showcase__title em:not(.is-highlighted), mark.scroll-mark:not(.is-highlighted)"
+      ".hero__title em:not(.is-highlighted), .page-hero__title em:not(.is-highlighted), .section-title em:not(.is-highlighted), .closing-showcase__title em:not(.is-highlighted), mark.scroll-mark:not(.is-highlighted)"
     );
+    const fadeUps = document.querySelectorAll('[data-aos="fade-up"]:not(.is-visible)');
 
     if (reduced || !("IntersectionObserver" in window)) {
       counters.forEach(runCounter);
       highlights.forEach((el) => el.classList.add("is-highlighted"));
+      fadeUps.forEach((el) => el.classList.add("is-visible"));
       return;
     }
 
@@ -282,7 +291,7 @@
             runCounter(entry.target);
           });
         },
-        { threshold: 0.15 }
+        { threshold: 0.1 }
       );
     }
     if (!highlightObserver) {
@@ -294,9 +303,31 @@
             entry.target.classList.add("is-highlighted");
           });
         },
-        { threshold: 0.35 }
+        { threshold: 0.25 }
       );
     }
+    if (!fadeUpObserver) {
+      fadeUpObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            fadeUpObserver.unobserve(entry.target);
+            entry.target.classList.add("is-visible");
+          });
+        },
+        { rootMargin: "0px 0px -4% 0px", threshold: 0.04 }
+      );
+    }
+
+    const winH = window.innerHeight || document.documentElement.clientHeight || 800;
+    fadeUps.forEach((el) => {
+      if (el.getBoundingClientRect().top <= winH * 0.96) {
+        el.classList.add("fade-ready", "is-visible");
+      } else {
+        el.classList.add("fade-ready");
+        fadeUpObserver.observe(el);
+      }
+    });
     counters.forEach((el) => counterObserver.observe(el));
     highlights.forEach((el) => highlightObserver.observe(el));
   }
@@ -540,10 +571,16 @@
         if (searchInput) {
           searchInput.value = "";
           syncCustomSelect(selectEl);
-          setTimeout(() => searchInput.focus(), 20);
+          if (!window.matchMedia("(pointer: coarse)").matches) {
+            setTimeout(() => searchInput.focus(), 20);
+          }
         }
         const activeRow = listEl.querySelector(".cselect__option.is-selected");
-        if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+        if (activeRow) {
+          listEl.scrollTop = Math.max(0, activeRow.offsetTop - 48);
+        } else {
+          listEl.scrollTop = 0;
+        }
       }
     });
 
@@ -846,24 +883,36 @@
     const topGainer = sortedByGain[0];
     const gainDiff = topGainer.price - topGainer.prevPrice;
 
-    document.getElementById("statTotalCommodities").innerHTML = `<span data-count="${state.villages.length}">${state.villages.length}</span> Desa • <span data-count="${state.commodities.length}">${state.commodities.length}</span> Komoditas`;
-    document.getElementById("statTodayPasaran").textContent = todayInfo.weton;
-    document.getElementById("statOpenMarketsCount").textContent = `${openMarketsToday.length} Pasar Tumpah Aktif`;
+    const elTotal = document.getElementById("statTotalCommodities");
+    if (elTotal) {
+      elTotal.innerHTML = `<span data-count="${state.villages.length}">${state.villages.length}</span> Desa • <span data-count="${state.commodities.length}">${state.commodities.length}</span> Komoditas`;
+    }
+    const elPasaran = document.getElementById("statTodayPasaran");
+    if (elPasaran) elPasaran.textContent = todayInfo.weton;
+    const elOpenCount = document.getElementById("statOpenMarketsCount");
+    if (elOpenCount) elOpenCount.textContent = `${openMarketsToday.length} Pasar Tumpah Aktif`;
+
     const shortGainerName = topGainer.name
       .split(" (")[0]
       .replace(" Super", "")
       .replace(" Fermentasi", "");
-    document.getElementById("statTopGainer").textContent = shortGainerName;
-    document.getElementById("statTopGainerDelta").textContent =
-      gainDiff >= 0
-        ? `Naik +${formatRupiah(gainDiff)} / ${topGainer.unit}`
-        : `Stabil ${formatRupiah(topGainer.price)}`;
+    const elTopGainer = document.getElementById("statTopGainer");
+    if (elTopGainer) elTopGainer.textContent = shortGainerName;
+    const elTopDelta = document.getElementById("statTopGainerDelta");
+    if (elTopDelta) {
+      elTopDelta.textContent =
+        gainDiff >= 0
+          ? `Naik +${formatRupiah(gainDiff)} / ${topGainer.unit}`
+          : `Stabil ${formatRupiah(topGainer.price)}`;
+    }
 
     const shortTime = state.lastSyncLabel.includes("•")
       ? state.lastSyncLabel.split("•")[1].trim()
       : formatTimeWIB(now);
-    document.getElementById("statLastUpdated").textContent = shortTime;
-    document.getElementById("syncTimestampText").textContent = state.lastSyncLabel;
+    const elLastUp = document.getElementById("statLastUpdated");
+    if (elLastUp) elLastUp.textContent = shortTime;
+    const elSyncTxt = document.getElementById("syncTimestampText");
+    if (elSyncTxt) elSyncTxt.textContent = state.lastSyncLabel;
 
     const sourceEl = document.getElementById("syncSourceText");
     if (sourceEl) sourceEl.textContent = state.liveSourcesLabel;
@@ -878,7 +927,198 @@
       bulletinEl.textContent = state.liveBulletin;
     }
 
+    renderDashboardKPIs(todayInfo, openMarketsToday, topGainer, gainDiff);
+    renderHomeExecutivePulse(todayInfo, openMarketsToday);
     scheduleScrollEffectsScan();
+  }
+
+  /* ---------- Multi-Page Modules: Dashboard KPIs (harga.html) & Home Pulse (index.html) ---------- */
+
+  function renderDashboardKPIs(todayInfo, openMarketsToday, topGainer, gainDiff) {
+    const kpiGrid = document.getElementById("dashKpiGrid");
+    if (!kpiGrid || !state.commodities.length) return;
+
+    const gkp = state.commodities.find((c) => c.id === "padi-gkp") || state.commodities[0];
+    const upCount = state.commodities.filter((c) => c.price > c.prevPrice).length;
+    const stableCount = state.commodities.filter((c) => c.price === c.prevPrice).length;
+    const shortGainer = topGainer.name.split(" (")[0].replace(" Super", "");
+
+    let maxSpread = 0;
+    let spreadCommodity = state.commodities[0];
+    state.commodities.forEach((item) => {
+      const vals = Object.values(item.pricesByMarket);
+      const sp = Math.max(...vals) - Math.min(...vals);
+      if (sp > maxSpread) {
+        maxSpread = sp;
+        spreadCommodity = item;
+      }
+    });
+
+    kpiGrid.innerHTML = `
+      <article class="dash-kpi-card gsap-card flip-3d">
+        <div class="dash-kpi-card__head">
+          <span class="dash-kpi-card__label">Acuan GKP Petani</span>
+          <span class="dash-kpi-card__ico">${svgIcon("sprout", "ico--sm")}</span>
+        </div>
+        <div class="dash-kpi-card__val"><span data-count="${gkp.price}" data-prefix="Rp ">${formatRupiah(gkp.price)}</span>/kg</div>
+        <div class="dash-kpi-card__sub">HPP Pemerintah ${formatRupiah(gkp.govRefPrice)}/kg</div>
+      </article>
+
+      <article class="dash-kpi-card gsap-card flip-3d">
+        <div class="dash-kpi-card__head">
+          <span class="dash-kpi-card__label">Naik Tertinggi</span>
+          <span class="dash-kpi-card__ico">${svgIcon("trend-up", "ico--sm")}</span>
+        </div>
+        <div class="dash-kpi-card__val">${escapeHtml(shortGainer)}</div>
+        <div class="dash-kpi-card__sub" style="color:var(--up-text);">${gainDiff >= 0 ? `+${formatRupiah(gainDiff)}` : formatRupiah(topGainer.price)} / ${escapeHtml(topGainer.unit)}</div>
+      </article>
+
+      <article class="dash-kpi-card gsap-card flip-3d">
+        <div class="dash-kpi-card__head">
+          <span class="dash-kpi-card__label">Tren Pasar Subuh</span>
+          <span class="dash-kpi-card__ico">${svgIcon("tag", "ico--sm")}</span>
+        </div>
+        <div class="dash-kpi-card__val"><span data-count="${upCount}">${upCount}</span> Naik • <span data-count="${stableCount}">${stableCount}</span> Stabil</div>
+        <div class="dash-kpi-card__sub">Dari ${state.commodities.length} komoditas pantauan</div>
+      </article>
+
+      <article class="dash-kpi-card gsap-card flip-3d">
+        <div class="dash-kpi-card__head">
+          <span class="dash-kpi-card__label">Pasaran ${escapeHtml(todayInfo.pasaran)}</span>
+          <span class="dash-kpi-card__ico">${svgIcon("store", "ico--sm")}</span>
+        </div>
+        <div class="dash-kpi-card__val"><span data-count="${openMarketsToday.length}">${openMarketsToday.length}</span> Pasar Aktif</div>
+        <div class="dash-kpi-card__sub">Selisih pasar s/d ${formatRupiah(maxSpread)} (${escapeHtml(shortCommodityPillName(spreadCommodity.name))})</div>
+      </article>
+    `;
+  }
+
+  function renderHomeExecutivePulse(todayInfo, openMarketsToday) {
+    const weatherBox = document.getElementById("homeWeatherQuick");
+    const marketsBox = document.getElementById("homeMarketsQuick");
+    const topGrid = document.getElementById("homeTopCommoditiesGrid");
+
+    const fb = window.PASARTANI_DATA.weatherFallback;
+    const live = state.weatherLive;
+    const currentTemp = live ? Math.round(live.currentTemp) : 28;
+    const rainProb = live ? Math.round(live.todayRainProb) : fb.rainProb;
+    const humidity = live ? Math.round(live.humidity) : fb.humidity;
+    const currentCode = live ? live.currentCode : 2;
+    const condText = live ? live.conditionText : "Cerah Pagi • Waspada Hujan Sore";
+    const dryingWindow =
+      rainProb <= 40
+        ? "07.00 - 14.30 WIB (Cerah Panjang)"
+        : rainProb <= 70
+        ? "07.30 - 11.45 WIB (Siapkan Terpal Siang)"
+        : "07.30 - 10.30 WIB (Gunakan Para-Para UV / Dryer KUD)";
+
+    if (weatherBox) {
+      weatherBox.innerHTML = `
+        <div>
+          <span class="reco-banner__tag">${svgIcon("cloud-sun", "ico--sm")} <span>CUACA &amp; JAM JEMUR HARI INI</span></span>
+          <div class="weather-temp-row" style="margin-top:8px;">
+            <span class="weather-icon-badge">${svgIcon(weatherIconName(currentCode))}</span>
+            <span class="weather-temp-big"><span data-count="${currentTemp}" data-suffix="°C">${currentTemp}°C</span></span>
+            <div>
+              <div style="font-family:var(--font-display);font-size:1.08rem;font-weight:700;">${escapeHtml(condText)}</div>
+              <div style="font-size:0.84rem;color:var(--ink-secondary);">Hujan <strong>${rainProb}%</strong> • Lembap <strong>${humidity}%</strong></div>
+            </div>
+          </div>
+          <p style="margin:12px 0 0;font-size:0.9rem;color:var(--ink);">
+            <strong>Jendela Jemur Aman:</strong> ${escapeHtml(dryingWindow)}
+          </p>
+        </div>
+        <div>
+          <a href="./pasar.html#cuaca-agroklimat" class="card-btn" style="width:100%;">
+            <span>Prakiraan Cuaca 5 Hari &amp; Aturan Pupuk</span>
+            ${svgIcon("arrow-right", "ico--sm")}
+          </a>
+        </div>
+      `;
+    }
+
+    if (marketsBox) {
+      marketsBox.innerHTML = `
+        <div>
+          <span class="reco-banner__tag">${svgIcon("store", "ico--sm")} <span>KALENDER JAWA • ${escapeHtml(todayInfo.weton.toUpperCase())} (${escapeHtml(todayInfo.shortDate)})</span></span>
+          <h3 style="margin:8px 0 8px;font-family:var(--font-display);font-size:1.35rem;font-weight:700;">
+            ${openMarketsToday.length} Titik Pasar Buka Hari Ini
+          </h3>
+          <div class="chip-row" style="margin-bottom:10px;">
+            ${openMarketsToday
+              .map((m) => `<span class="pasaran-pill">${svgIcon("check", "ico--sm")} <span>${escapeHtml(m.name.split(" (")[0])}</span></span>`)
+              .join("")}
+          </div>
+          <p style="margin:0;font-size:0.88rem;color:var(--ink-secondary);">
+            Termasuk jadwal otomatis <strong>Pasar Pahing Lorok</strong> dan <strong>Pasar Pon Montongan</strong> hingga 14 hari ke depan.
+          </p>
+        </div>
+        <div>
+          <a href="./pasar.html" class="card-btn card-btn--primary" style="width:100%;">
+            <span>Buka Kalender 14 Hari &amp; 9 Pasar</span>
+            ${svgIcon("arrow-right", "ico--sm")}
+          </a>
+        </div>
+      `;
+    }
+
+    if (topGrid && state.commodities.length) {
+      const featuredIds = ["padi-gkp", "cengkeh-kering", "kakao-kering", "kelapa-butir", "kopra-putih", "jagung-pipil"];
+      const picks = featuredIds
+        .map((id) => state.commodities.find((c) => c.id === id))
+        .filter(Boolean);
+
+      topGrid.innerHTML = picks
+        .map((item, idx) => {
+          const diff = item.price - item.prevPrice;
+          const pct = ((diff / item.prevPrice) * 100).toFixed(1).replace(".", ",");
+          const trendType = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+          const trendIcon =
+            diff > 0 ? svgIcon("trend-up", "ico--sm") : diff < 0 ? svgIcon("trend-down", "ico--sm") : svgIcon("trend-flat", "ico--sm");
+          const trendText =
+            diff > 0 ? `+${formatRupiah(diff)} (+${pct}%)` : diff < 0 ? `-${formatRupiah(Math.abs(diff))} (${pct}%)` : "Stabil";
+          const best = getBestMarketForCommodity(item);
+          const cutClass = idx % 2 === 0 ? "cut-card" : "cut-card-alt";
+
+          return `
+            <article class="commodity-card ${cutClass} gsap-card" data-commodity-id="${escapeHtml(item.id)}">
+              <div>
+                <div class="commodity-card__top">
+                  <span class="category-tag">${escapeHtml(item.category)}</span>
+                  <span class="trend-badge trend-badge--${trendType}">${trendIcon} <span>${trendText}</span></span>
+                </div>
+                <h3 class="commodity-card__name">${escapeHtml(item.name)}</h3>
+                <p class="commodity-card__std">${escapeHtml(item.moistureStd)}</p>
+              </div>
+
+              <div>
+                <div class="commodity-card__price-row">
+                  <div>
+                    <div class="price-main"><span data-count="${best.price}" data-prefix="Rp ">${formatRupiah(best.price)}</span><span class="price-unit-inline">/${escapeHtml(item.unit)}</span></div>
+                    <div class="price-unit">Tertinggi di ${escapeHtml(best.node.shortName)}</div>
+                  </div>
+                  <div class="sparkline-wrap">
+                    ${buildSparklineSVG(item.history7d, trendType)}
+                    <span class="sparkline-label">Tren 7 Hari</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="commodity-card__actions">
+                <button type="button" class="card-btn" data-action="detail-commodity" data-id="${escapeHtml(item.id)}">
+                  <span>Cek 4 Pasar</span>
+                  ${svgIcon("arrow-right", "ico--sm")}
+                </button>
+                <button type="button" class="card-btn card-btn--primary" data-action="calc-commodity" data-id="${escapeHtml(item.id)}">
+                  ${svgIcon("calc", "ico--sm")}
+                  <span>Hitung Panen</span>
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
   }
 
   /* ---------- Live Subuh Commodity Marquee Ribbon ---------- */
@@ -987,7 +1227,12 @@
       heroWeatherSub.textContent = `${currentTemp}°C • Peluang Hujan ${rainProb}%`;
     }
 
-    document.getElementById("weatherNowCard").innerHTML = `
+    renderHomeExecutivePulse(getJavaneseDateInfo(new Date()), state.markets.filter((m) => m.pasaran.includes(getJavaneseDateInfo(new Date()).pasaran)));
+
+    const nowCardEl = document.getElementById("weatherNowCard");
+    if (!nowCardEl) return;
+
+    nowCardEl.innerHTML = `
       <div>
         <span class="reco-banner__tag">${svgIcon("cloud-sun", "ico--sm")} <span>${escapeHtml(sourceTag)}</span></span>
         <div class="weather-temp-row" style="margin-top:8px;">
@@ -1103,6 +1348,7 @@
 
   function renderVillageControls() {
     const sel = document.getElementById("myVillageSelect");
+    if (!sel) return;
     sel.innerHTML = state.villages
       .map((v, idx) => {
         const num = String(idx + 1).padStart(2, "0");
@@ -1157,6 +1403,7 @@
     const primaryCommodityId = mapVillageCropToCommodityId(v.recommendedHarvest[0] || "padi");
 
     const box = document.getElementById("villageSpotlightBox");
+    if (!box) return;
     box.innerHTML = `
       <div class="village-spotlight__head">
         <div>
@@ -1241,6 +1488,8 @@
   }
 
   function renderVillageDirectory(animateCards = false) {
+    const grid = document.getElementById("villageDirectoryGrid");
+    if (!grid) return;
     const q = state.villageSearchQuery.trim().toLowerCase();
     const filtered = state.villages.filter((v) => {
       const matchZone = state.selectedVillageZone === "Semua" || v.zone === state.selectedVillageZone;
@@ -1254,12 +1503,14 @@
       return matchZone && matchText;
     });
 
-    document.getElementById("villageCountHeading").textContent =
-      filtered.length === state.villages.length
-        ? `Daftar Lengkap ${state.villages.length} Desa Kecamatan Ngadirojo`
-        : `Menampilkan ${filtered.length} dari ${state.villages.length} Desa Kecamatan Ngadirojo`;
+    const countHeading = document.getElementById("villageCountHeading");
+    if (countHeading) {
+      countHeading.textContent =
+        filtered.length === state.villages.length
+          ? `Daftar Lengkap ${state.villages.length} Desa Kecamatan Ngadirojo`
+          : `Menampilkan ${filtered.length} dari ${state.villages.length} Desa Kecamatan Ngadirojo`;
+    }
 
-    const grid = document.getElementById("villageDirectoryGrid");
     if (filtered.length === 0) {
       grid.innerHTML = `
         <div class="village-card cut-card" style="grid-column: 1 / -1; text-align:center;">
@@ -1317,13 +1568,14 @@
   /* ---------- Commodity Filter, Cards & Table (FR-1) ---------- */
 
   function renderCategoryPills() {
+    const wrap = document.getElementById("categoryFilterPills");
+    if (!wrap) return;
     const counts = { Semua: state.commodities.length };
     state.commodities.forEach((c) => {
       counts[c.category] = (counts[c.category] || 0) + 1;
     });
 
     const categories = ["Semua", "Padi", "Palawija", "Cengkeh", "Kelapa", "Kakao", "Rempah"];
-    const wrap = document.getElementById("categoryFilterPills");
     wrap.innerHTML = categories
       .map((cat) => {
         const active = state.selectedCategory === cat ? "is-active" : "";
@@ -1374,9 +1626,10 @@
   }
 
   function renderCommodities(animateCards = true) {
-    const items = getFilteredCommodities();
     const grid = document.getElementById("commodityGrid");
     const tbody = document.getElementById("commodityTableBody");
+    if (!grid || !tbody) return;
+    const items = getFilteredCommodities();
 
     if (items.length === 0) {
       grid.innerHTML = `
@@ -1511,6 +1764,8 @@
 
   function renderRecommendationControls() {
     const select = document.getElementById("recoCommoditySelect");
+    const pillsWrap = document.getElementById("recoQuickPills");
+    if (!select || !pillsWrap) return;
     select.innerHTML = state.commodities
       .map(
         (c) =>
@@ -1518,7 +1773,6 @@
       )
       .join("");
 
-    const pillsWrap = document.getElementById("recoQuickPills");
     pillsWrap.innerHTML = state.commodities
       .map((item) => {
         const active = state.recoCommodityId === item.id ? "is-active" : "";
@@ -1530,6 +1784,9 @@
   }
 
   function renderRecommendationSection(animateCards = false) {
+    const banner = document.getElementById("recoSummaryBanner");
+    const grid = document.getElementById("recoComparisonGrid");
+    if (!banner || !grid) return;
     const item = state.commodities.find((c) => c.id === state.recoCommodityId) || state.commodities[0];
     const nodes = window.PASARTANI_DATA.marketNodes;
 
@@ -1546,7 +1803,6 @@
     const lowest = evaluated[evaluated.length - 1];
     const gainPer100 = (winner.net - lowest.net) * 100;
 
-    const banner = document.getElementById("recoSummaryBanner");
     banner.innerHTML = `
       <div>
         <span class="reco-banner__tag">${svgIcon("spark", "ico--sm")} <span>REKOMENDASI TERBAIK PAGI INI • ${escapeHtml(item.category)}</span></span>
@@ -1568,7 +1824,6 @@
     `;
     if (animateCards) triggerSwapAnimation(banner);
 
-    const grid = document.getElementById("recoComparisonGrid");
     grid.innerHTML = evaluated
       .map((entry, idx) => {
         const isBest = idx === 0;
@@ -1663,9 +1918,11 @@
   }
 
   function renderCalendarAndPasaranPills() {
+    const strip = document.getElementById("calendar14Strip");
+    const pillsWrap = document.getElementById("pasaranFilterPills");
+    if (!strip || !pillsWrap) return;
     const days = get14DaysCalendar();
     const todayPasaran = days[0].pasaran;
-    const strip = document.getElementById("calendar14Strip");
 
     strip.innerHTML = days
       .map((d) => {
@@ -1690,7 +1947,6 @@
       }))
     ];
 
-    const pillsWrap = document.getElementById("pasaranFilterPills");
     pillsWrap.innerHTML = filterOptions
       .map((opt) => {
         const active = state.selectedPasaranFilter === opt.key ? "is-active" : "";
@@ -1700,6 +1956,8 @@
   }
 
   function renderMarkets(animateCards = false) {
+    const grid = document.getElementById("marketCardsGrid");
+    if (!grid) return;
     const todayInfo = getJavaneseDateInfo(new Date());
     const activePasaran =
       state.selectedPasaranFilter === "HariIni"
@@ -1723,13 +1981,12 @@
     });
 
     const summaryEl = document.getElementById("selectedDateSummary");
-    if (activePasaran) {
-      summaryEl.textContent = `Menampilkan ${filtered.length} pasar tumpah yang aktif pada pasaran ${activePasaran}`;
-    } else {
-      summaryEl.textContent = `Menampilkan ${filtered.length} titik pasar tumpah sekitar Terminal Ngadirojo Lorok`;
+    if (summaryEl) {
+      summaryEl.textContent = activePasaran
+        ? `Menampilkan ${filtered.length} pasar aktif pada pasaran ${activePasaran}`
+        : `Menampilkan ${filtered.length} titik pasar sekitar Ngadirojo Lorok`;
     }
 
-    const grid = document.getElementById("marketCardsGrid");
     if (filtered.length === 0) {
       grid.innerHTML = `
         <div class="market-card cut-card" style="grid-column: 1 / -1; text-align:center;">
@@ -1811,15 +2068,22 @@
 
   function initCalculatorOptions() {
     const sel = document.getElementById("calcCommodity");
+    if (!sel) return;
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedId = urlParams.get("komoditas");
+    const initialId =
+      requestedId && state.commodities.some((c) => c.id === requestedId) ? requestedId : sel.value || "padi-gkp";
     sel.innerHTML = state.commodities
       .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${formatRupiah(c.price)}/${escapeHtml(c.unit)})</option>`)
       .join("");
-    sel.value = "padi-gkp";
+    sel.value = initialId;
     syncCustomSelect(sel);
   }
 
   function updateCalculator() {
-    const id = document.getElementById("calcCommodity").value;
+    const selEl = document.getElementById("calcCommodity");
+    if (!selEl) return;
+    const id = selEl.value;
     const qty = Math.max(1, Number(document.getElementById("calcQty").value) || 1);
     const gradeFactor = Number(document.getElementById("calcGrade").value) || 1;
     const extraTransport = Math.max(0, Number(document.getElementById("calcExtraTransport").value) || 0);
@@ -1876,11 +2140,15 @@
   /* ---------- Official Facilities, Announcements & Trusted References ---------- */
 
   function renderOfficialDirectory() {
+    const facEl = document.getElementById("facilityList");
+    const annEl = document.getElementById("announcementList");
+    const refEl = document.getElementById("trustedReferencesGrid");
+    if (!facEl && !annEl && !refEl) return;
     const facilities = window.PASARTANI_DATA.officialFacilities;
     const announcements = window.PASARTANI_DATA.announcements;
     const refs = window.PASARTANI_DATA.trustedReferences;
 
-    document.getElementById("facilityList").innerHTML = facilities
+    if (facEl) facEl.innerHTML = facilities
       .map(
         (f) => `
         <article class="facility-card cut-card gsap-card">
@@ -1895,7 +2163,7 @@
       )
       .join("");
 
-    document.getElementById("announcementList").innerHTML = announcements
+    if (annEl) annEl.innerHTML = announcements
       .map(
         (a) => `
         <article class="announcement-card cut-card-alt gsap-card">
@@ -1910,7 +2178,7 @@
       )
       .join("");
 
-    document.getElementById("trustedReferencesGrid").innerHTML = refs
+    if (refEl) refEl.innerHTML = refs
       .map(
         (r) => `
         <article class="ref-card gsap-card">
@@ -2334,8 +2602,19 @@
       calcSel.value = commodityId;
       syncCustomSelect(calcSel);
       updateCalculator();
+      smoothScrollTo("#kalkulator");
+    } else {
+      window.location.href = `./kalkulator.html?komoditas=${encodeURIComponent(commodityId)}#kalkulator`;
     }
-    smoothScrollTo("#kalkulator");
+  }
+
+  function smoothScrollToTop() {
+    if (state.drawerOpen) closeNavDrawer(false);
+    if (state.lenis) {
+      state.lenis.scrollTo(0, { duration: 0.95 });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   function smoothScrollTo(selector) {
@@ -2458,32 +2737,19 @@
   function initAnimations() {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (window.AOS) {
-      window.AOS.init({
-        duration: 620,
-        easing: "ease-out-cubic",
-        once: true,
-        mirror: false,
-        offset: 36,
-        disable: prefersReduced
-      });
-    }
-
     if (window.gsap && window.ScrollTrigger) {
       window.gsap.registerPlugin(window.ScrollTrigger);
       window.addEventListener("scroll", () => window.ScrollTrigger.update(), { passive: true });
     }
 
+    // Desktop gets Lenis smooth wheel; mobile uses native 120Hz hardware touch scroll (zero address-bar jitter)
     if (window.Lenis && !prefersReduced) {
       const lenis = new window.Lenis({
-        duration: 1.12,
+        duration: 1.08,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
-        syncTouch: true,
-        syncTouchLerp: 0.09,
-        touchInertiaMultiplier: 24,
+        syncTouch: false,
         wheelMultiplier: 1,
-        touchMultiplier: 1.12,
         prevent: (node) =>
           Boolean(
             node.closest &&
@@ -2519,7 +2785,11 @@
         ".hero__desc",
         ".hero__cta-row",
         ".hero__trust",
-        ".hero__media"
+        ".hero__media",
+        ".page-hero .breadcrumb",
+        ".page-hero__title",
+        ".page-hero__sub",
+        ".page-hero__actions"
       ]
         .map((s) => document.querySelector(s))
         .filter(Boolean);
@@ -2665,25 +2935,30 @@
   /* ---------- Event Listeners & Navigation Highlighting ---------- */
 
   function bindEvents() {
-    // Hamburger & Drawer bindings
-    document.getElementById("btnNavToggle").addEventListener("click", toggleNavDrawer);
-    document.getElementById("btnCloseDrawer").addEventListener("click", () => closeNavDrawer(true));
-    document.getElementById("navDrawerBackdrop").addEventListener("click", () => closeNavDrawer(true));
+    const on = (id, evt, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(evt, fn);
+    };
 
-    document.getElementById("btnDrawerShare").addEventListener("click", () => {
+    // Hamburger & Drawer bindings
+    on("btnNavToggle", "click", toggleNavDrawer);
+    on("btnCloseDrawer", "click", () => closeNavDrawer(true));
+    on("navDrawerBackdrop", "click", () => closeNavDrawer(true));
+
+    on("btnDrawerShare", "click", () => {
       closeNavDrawer(false);
       copyDailySummaryBulletin();
     });
-    document.getElementById("btnDrawerPrint").addEventListener("click", () => {
+    on("btnDrawerPrint", "click", () => {
       closeNavDrawer(false);
       window.print();
     });
-    document.getElementById("btnDrawerOfficer").addEventListener("click", () => {
+    on("btnDrawerOfficer", "click", () => {
       closeNavDrawer(false);
       showOfficerUpdateModal();
     });
 
-    document.getElementById("btnBackToTop").addEventListener("click", () => smoothScrollTo("#beranda"));
+    on("btnBackToTop", "click", smoothScrollToTop);
 
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".cselect")) {
@@ -2789,82 +3064,82 @@
       }
     });
 
-    document.getElementById("commoditySearch").addEventListener("input", (e) => {
+    on("commoditySearch", "input", (e) => {
       state.searchQuery = e.target.value;
       renderCommodities(true);
     });
 
-    document.getElementById("commoditySort").addEventListener("change", (e) => {
+    on("commoditySort", "change", (e) => {
       state.sortBy = e.target.value;
       renderCommodities(true);
     });
 
-    document.getElementById("myVillageSelect").addEventListener("change", (e) => {
+    on("myVillageSelect", "change", (e) => {
       state.selectedVillageId = e.target.value;
       localStorage.setItem(MY_VILLAGE_KEY, state.selectedVillageId);
       renderVillageSpotlight(true);
       renderVillageDirectory(false);
     });
 
-    document.getElementById("villageSearchInput").addEventListener("input", (e) => {
+    on("villageSearchInput", "input", (e) => {
       state.villageSearchQuery = e.target.value;
       renderVillageDirectory(true);
     });
 
-    document.getElementById("recoCommoditySelect").addEventListener("change", (e) => {
+    on("recoCommoditySelect", "change", (e) => {
       state.recoCommodityId = e.target.value;
       renderRecommendationControls();
       renderRecommendationSection(true);
     });
 
-    document.getElementById("marketSearchInput").addEventListener("input", (e) => {
+    on("marketSearchInput", "input", (e) => {
       state.marketSearchQuery = e.target.value;
       renderMarkets(true);
     });
 
-    document.getElementById("btnViewCards").addEventListener("click", () => {
+    on("btnViewCards", "click", () => {
       state.viewMode = "cards";
-      document.getElementById("btnViewCards").classList.add("is-active");
-      document.getElementById("btnViewTable").classList.remove("is-active");
-      document.getElementById("commodityGrid").classList.remove("is-hidden");
-      document.getElementById("commodityTableWrap").classList.add("is-hidden");
+      document.getElementById("btnViewCards")?.classList.add("is-active");
+      document.getElementById("btnViewTable")?.classList.remove("is-active");
+      document.getElementById("commodityGrid")?.classList.remove("is-hidden");
+      document.getElementById("commodityTableWrap")?.classList.add("is-hidden");
       refreshScrollAnimations("#commodityGrid .gsap-card");
     });
 
-    document.getElementById("btnViewTable").addEventListener("click", () => {
+    on("btnViewTable", "click", () => {
       state.viewMode = "table";
-      document.getElementById("btnViewTable").classList.add("is-active");
-      document.getElementById("btnViewCards").classList.remove("is-active");
-      document.getElementById("commodityTableWrap").classList.remove("is-hidden");
-      document.getElementById("commodityGrid").classList.add("is-hidden");
+      document.getElementById("btnViewTable")?.classList.add("is-active");
+      document.getElementById("btnViewCards")?.classList.remove("is-active");
+      document.getElementById("commodityTableWrap")?.classList.remove("is-hidden");
+      document.getElementById("commodityGrid")?.classList.add("is-hidden");
     });
 
     ["calcCommodity", "calcQty", "calcGrade", "calcExtraTransport"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", updateCalculator);
-      document.getElementById(id).addEventListener("change", updateCalculator);
+      on(id, "input", updateCalculator);
+      on(id, "change", updateCalculator);
     });
 
-    document.getElementById("btnCopyCalcResult").addEventListener("click", () => {
+    on("btnCopyCalcResult", "click", () => {
       if (updateCalculator._latestSummary) {
         navigator.clipboard?.writeText(updateCalculator._latestSummary);
         showToast("Hitungan hasil panen berhasil disalin.");
       }
     });
 
-    document.getElementById("btnRefreshHeader").addEventListener("click", triggerLiveRefresh);
-    document.getElementById("btnRefreshMain").addEventListener("click", triggerLiveRefresh);
-    document.getElementById("btnShareSummaryTop").addEventListener("click", copyDailySummaryBulletin);
-    document.getElementById("btnShareSummaryBottom").addEventListener("click", copyDailySummaryBulletin);
-    document.getElementById("btnShareSummaryFooter").addEventListener("click", copyDailySummaryBulletin);
-    document.getElementById("btnPrintReport").addEventListener("click", () => window.print());
+    on("btnRefreshHeader", "click", triggerLiveRefresh);
+    on("btnRefreshMain", "click", triggerLiveRefresh);
+    on("btnShareSummaryTop", "click", copyDailySummaryBulletin);
+    on("btnShareSummaryBottom", "click", copyDailySummaryBulletin);
+    on("btnShareSummaryFooter", "click", copyDailySummaryBulletin);
+    on("btnPrintReport", "click", () => window.print());
+    on("btnDashPrint", "click", () => window.print());
 
-    ["btnOpenOfficerTop", "btnOpenOfficerBottom", "btnOpenOfficerFooter"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("click", showOfficerUpdateModal);
+    ["btnOpenOfficerTop", "btnOpenOfficerBottom", "btnOpenOfficerFooter", "btnDashOfficer"].forEach((id) => {
+      on(id, "click", showOfficerUpdateModal);
     });
 
-    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
-    document.getElementById("appModalBackdrop").addEventListener("click", (e) => {
+    on("btnCloseModal", "click", closeModal);
+    on("appModalBackdrop", "click", (e) => {
       if (e.target.id === "appModalBackdrop") closeModal();
     });
     document.addEventListener("keydown", (e) => {
@@ -2878,38 +3153,6 @@
         }
       }
     });
-
-    const sections = [
-      "#fitur",
-      "#harga",
-      "#cuaca-agroklimat",
-      "#desa-ngadirojo",
-      "#rekomendasi",
-      "#panduan-mutu",
-      "#pasar-tumpah",
-      "#kalkulator",
-      "#layanan-resmi"
-    ];
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const id = "#" + entry.target.id;
-            document.querySelectorAll(".main-nav__link, .mobile-bottom-nav__item, .nav-drawer__link").forEach((link) => {
-              const href = link.getAttribute("href");
-              if (href === id) link.classList.add("is-active");
-              else if (sections.includes(href)) link.classList.remove("is-active");
-            });
-          });
-        },
-        { rootMargin: "-25% 0px -55% 0px" }
-      );
-      sections.forEach((sel) => {
-        const el = document.querySelector(sel);
-        if (el) observer.observe(el);
-      });
-    }
   }
 
   function renderAllDynamicViews() {

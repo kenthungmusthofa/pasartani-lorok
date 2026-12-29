@@ -9,6 +9,14 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+/harga.html
+  Cache-Control: no-cache
+/desa.html
+  Cache-Control: no-cache
+/pasar.html
+  Cache-Control: no-cache
+/kalkulator.html
+  Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
 /live-snapshot.json
