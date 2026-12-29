@@ -719,13 +719,18 @@
   function showToast(msg) {
     const el = document.getElementById("appToast");
     if (!el) return;
-    el.textContent = msg;
-    el.classList.remove("is-hidden");
-    SoundFX.play("success");
     clearTimeout(showToast._timer);
+    clearTimeout(showToast._hideTimer);
+    el.textContent = msg;
+    el.classList.remove("is-closing", "is-hidden");
+    SoundFX.play("success");
     showToast._timer = setTimeout(() => {
-      el.classList.add("is-hidden");
-    }, 3400);
+      el.classList.add("is-closing");
+      showToast._hideTimer = setTimeout(() => {
+        el.classList.add("is-hidden");
+        el.classList.remove("is-closing");
+      }, 240);
+    }, 3200);
   }
 
   /* ---------- Mobile & Tablet Navigation Drawer Controller ---------- */
@@ -2203,15 +2208,25 @@
 
   function openModal(eyebrow, title, htmlContent) {
     closeNavDrawer(false);
+    const backdrop = document.getElementById("appModalBackdrop");
+    if (!backdrop) return;
+    clearTimeout(closeModal._timer);
     document.getElementById("appModalEyebrow").textContent = eyebrow;
     document.getElementById("appModalTitle").textContent = title;
     document.getElementById("appModalBody").innerHTML = htmlContent;
-    document.getElementById("appModalBackdrop").classList.remove("is-hidden");
+    backdrop.classList.remove("is-closing", "is-hidden");
     if (state.lenis) state.lenis.stop();
   }
 
   function closeModal() {
-    document.getElementById("appModalBackdrop").classList.add("is-hidden");
+    const backdrop = document.getElementById("appModalBackdrop");
+    if (!backdrop || backdrop.classList.contains("is-hidden")) return;
+    backdrop.classList.add("is-closing");
+    clearTimeout(closeModal._timer);
+    closeModal._timer = setTimeout(() => {
+      backdrop.classList.add("is-hidden");
+      backdrop.classList.remove("is-closing");
+    }, 210);
     if (state.lenis && !state.drawerOpen) state.lenis.start();
   }
 
@@ -2574,8 +2589,11 @@
     if (prefersReduced) return;
     const bar = document.getElementById("pageLoadBar");
     if (bar) {
-      bar.classList.remove("is-done");
-      bar.classList.add("is-progress");
+      bar.classList.remove("is-done", "is-progress");
+      bar.classList.add("is-mid");
+      requestAnimationFrame(() => {
+        bar.classList.add("is-progress");
+      });
     }
     const targets = [
       ["commodityGrid", "card", 6],
@@ -2595,11 +2613,38 @@
     });
   }
 
+  async function dissolveOutSkeletons() {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+    const skels = document.querySelectorAll(".skel-card");
+    if (!skels.length) return;
+    skels.forEach((el) => el.classList.add("is-dissolving"));
+    await new Promise((r) => setTimeout(r, 175));
+  }
+
   function finishPageLoadBar() {
     const bar = document.getElementById("pageLoadBar");
     if (!bar) return;
-    bar.classList.remove("is-progress");
+    bar.classList.remove("is-mid", "is-progress");
     bar.classList.add("is-done");
+  }
+
+  const prefetchedPages = new Set();
+  function prefetchInternalPage(href) {
+    if (!href || prefetchedPages.has(href)) return;
+    try {
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
+      prefetchedPages.add(href);
+      prefetchedPages.add(url.href);
+      const linkEl = document.createElement("link");
+      linkEl.rel = "prefetch";
+      linkEl.href = url.href;
+      linkEl.as = "document";
+      document.head.appendChild(linkEl);
+    } catch (_e) {
+      // Ignore invalid URLs
+    }
   }
 
   function initPageLinkTransitions() {
@@ -2607,8 +2652,23 @@
       document.body.classList.remove("is-page-leaving");
     });
 
+    // Instant hover & touchstart prefetching so next page HTML is warm in cache before click completes
+    const onWarmLink = (e) => {
+      const link = e.target.closest && e.target.closest("a[href]");
+      if (!link || link.target === "_blank") return;
+      const rawHref = link.getAttribute("href") || "";
+      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("http") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) {
+        return;
+      }
+      prefetchInternalPage(link.href);
+    };
+    document.addEventListener("pointerover", onWarmLink, { passive: true });
+    document.addEventListener("touchstart", onWarmLink, { passive: true });
+
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
+
+    const supportsNativeViewTransition = "onpagereveal" in window;
 
     document.addEventListener("click", (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -2621,17 +2681,24 @@
       const destUrl = new URL(link.href, window.location.href);
       if (destUrl.origin !== window.location.origin || destUrl.pathname === window.location.pathname) return;
 
-      e.preventDefault();
-      if (state.drawerOpen) closeNavDrawer(false);
       const bar = document.getElementById("pageLoadBar");
       if (bar) {
         bar.classList.remove("is-done");
-        bar.classList.add("is-progress");
+        bar.classList.add("is-mid");
       }
+
+      // Browsers with native Cross-Document View Transitions glide immediately with zero artificial delay
+      if (supportsNativeViewTransition) {
+        if (state.drawerOpen) closeNavDrawer(false);
+        return;
+      }
+
+      e.preventDefault();
+      if (state.drawerOpen) closeNavDrawer(false);
       document.body.classList.add("is-page-leaving");
       setTimeout(() => {
         window.location.href = destUrl.href;
-      }, 130);
+      }, 115);
     });
   }
 
@@ -2644,8 +2711,8 @@
     if (label) label.textContent = "Menyinkronkan...";
 
     showRefreshSkeletons();
-    const minSkelWait = new Promise((r) => setTimeout(r, 460));
-    const [synced] = await Promise.all([fetchAutoLiveUpdates({ force: true }), minSkelWait]);
+    const minSkelWait = new Promise((r) => setTimeout(r, 340));
+    const [synced] = await Promise.all([fetchAutoLiveUpdates({ force: true, skipRender: true }), minSkelWait]);
 
     const now = new Date();
     if (!synced) {
@@ -2653,6 +2720,7 @@
       state.lastSyncLabel = `${info.weton}, ${info.shortDate} • ${formatTimeWIB(now)}`;
       localStorage.setItem(SYNC_TIME_KEY, state.lastSyncLabel);
     }
+    await dissolveOutSkeletons();
     renderAllDynamicViews(true);
     finishPageLoadBar();
 
@@ -2728,19 +2796,33 @@
     }
   }
 
-  /* ---------- Interactive Card Pointer Sunlight Glow & Header Scroll Elevation ---------- */
+  /* ---------- Interactive Card Pointer Sunlight Glow & Header Scroll Elevation (rAF-Batched) ---------- */
 
   function initCardHoverGlow() {
     if (window.matchMedia("(pointer: coarse)").matches) return;
     const cardSelector = ".feature-tile, .commodity-card, .reco-card, .market-card, .village-card, .forecast-day-card, .facility-card, .ref-card";
+    let pendingCard = null;
+    let pendingX = 0;
+    let pendingY = 0;
+    let glowRaf = 0;
+
     document.addEventListener(
       "pointermove",
       (e) => {
         const card = e.target.closest(cardSelector);
         if (!card) return;
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(0)}px`);
-        card.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(0)}px`);
+        pendingCard = card;
+        pendingX = e.clientX;
+        pendingY = e.clientY;
+        if (!glowRaf) {
+          glowRaf = requestAnimationFrame(() => {
+            glowRaf = 0;
+            if (!pendingCard || !pendingCard.isConnected) return;
+            const rect = pendingCard.getBoundingClientRect();
+            pendingCard.style.setProperty("--mx", `${(pendingX - rect.left).toFixed(0)}px`);
+            pendingCard.style.setProperty("--my", `${(pendingY - rect.top).toFixed(0)}px`);
+          });
+        }
       },
       { passive: true }
     );
@@ -2750,25 +2832,67 @@
     const header = document.getElementById("navbar");
     const progressBar = document.getElementById("scrollProgressBar");
     if (!header) return;
-    const onScroll = () => {
+
+    let maxScroll = 1;
+    let scrollRaf = 0;
+    let wasScrolled = false;
+
+    const measureMaxScroll = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
+    const flushScrollState = () => {
+      scrollRaf = 0;
       const y = window.scrollY || window.pageYOffset || 0;
-      header.classList.toggle("is-scrolled", y > 18);
+      const isScrolled = y > 18;
+      if (isScrolled !== wasScrolled) {
+        wasScrolled = isScrolled;
+        header.classList.toggle("is-scrolled", isScrolled);
+      }
       if (progressBar) {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const ratio = Math.min(1, Math.max(0, y / maxScroll));
         progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
       }
     };
+
+    const onScroll = () => {
+      if (!scrollRaf) {
+        scrollRaf = requestAnimationFrame(flushScrollState);
+      }
+    };
+
+    measureMaxScroll();
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(() => {
+        measureMaxScroll();
+        onScroll();
+      });
+      ro.observe(document.documentElement);
+    }
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    onScroll();
+    window.addEventListener("resize", () => {
+      measureMaxScroll();
+      onScroll();
+    }, { passive: true });
+    flushScrollState();
   }
 
-  /* ---------- Animation Engine: Lenis Smooth Scroll + Gradual Staggered Reveal (Mobile & Desktop) ---------- */
+  /* ---------- Animation Engine: Lenis Smooth Scroll + Liquid GSAP Staggered Reveal ---------- */
 
   let cardRevealObserver = null;
   let revealBatchQueue = [];
   let revealBatchTimer = null;
+
+  function lockGsapCards(els) {
+    els.forEach((el) => {
+      el.classList.remove("is-gsap-prep");
+      el.classList.add("is-gsap-animating");
+    });
+  }
+
+  function unlockGsapCards(els) {
+    els.forEach((el) => el.classList.remove("is-gsap-prep", "is-gsap-animating"));
+  }
 
   function flushCardRevealBatch() {
     const batch = revealBatchQueue.splice(0, revealBatchQueue.length);
@@ -2779,31 +2903,41 @@
       const flips = batch.filter((el) => el.classList.contains("flip-3d"));
       const normals = batch.filter((el) => !el.classList.contains("flip-3d"));
       if (normals.length) {
+        lockGsapCards(normals);
         window.gsap.to(normals, {
           autoAlpha: 1,
           y: 0,
           scale: 1,
-          duration: 0.68,
-          stagger: 0.075,
-          ease: "power3.out",
+          duration: 0.76,
+          stagger: 0.052,
+          ease: "expo.out",
+          force3D: true,
           overwrite: "auto",
-          clearProps: "transform,opacity,visibility"
+          clearProps: "transform,opacity,visibility",
+          onComplete: () => unlockGsapCards(normals),
+          onInterrupt: () => unlockGsapCards(normals)
         });
       }
       if (flips.length) {
+        lockGsapCards(flips);
         window.gsap.to(flips, {
           autoAlpha: 1,
           rotateX: 0,
           y: 0,
-          duration: 0.95,
-          stagger: 0.09,
-          ease: "back.out(1.5)",
+          scale: 1,
+          duration: 0.88,
+          stagger: 0.068,
+          ease: "expo.out",
+          force3D: true,
           overwrite: "auto",
-          clearProps: "transform,opacity,visibility"
+          clearProps: "transform,opacity,visibility",
+          onComplete: () => unlockGsapCards(flips),
+          onInterrupt: () => unlockGsapCards(flips)
         });
       }
     } else {
       batch.forEach((el) => {
+        el.classList.remove("is-gsap-animating");
         el.style.opacity = "";
         el.style.visibility = "";
         el.style.transform = "";
@@ -2839,17 +2973,19 @@
 
     if (window.gsap && window.ScrollTrigger) {
       window.gsap.registerPlugin(window.ScrollTrigger);
-      window.addEventListener("scroll", () => window.ScrollTrigger.update(), { passive: true });
     }
 
-    // Desktop gets Lenis smooth wheel; mobile uses native 120Hz hardware touch scroll (zero address-bar jitter)
-    if (window.Lenis && !prefersReduced) {
+    const isCoarseTouch =
+      window.matchMedia("(pointer: coarse)").matches ||
+      (("ontouchstart" in window || navigator.maxTouchPoints > 0) && !window.matchMedia("(pointer: fine)").matches);
+
+    // Desktop/trackpad gets silky Lenis lerp wheel; mobile touch uses pure native 120Hz hardware compositor (zero background rAF overhead)
+    if (window.Lenis && !prefersReduced && !isCoarseTouch) {
       const lenis = new window.Lenis({
-        duration: 1.08,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        lerp: 0.088,
         smoothWheel: true,
         syncTouch: false,
-        wheelMultiplier: 1,
+        wheelMultiplier: 0.95,
         prevent: (node) =>
           Boolean(
             node.closest &&
@@ -2859,9 +2995,9 @@
 
       state.lenis = lenis;
 
-      lenis.on("scroll", () => {
-        if (window.ScrollTrigger) window.ScrollTrigger.update();
-      });
+      if (window.ScrollTrigger) {
+        lenis.on("scroll", window.ScrollTrigger.update);
+      }
 
       if (window.gsap) {
         window.gsap.ticker.add((time) => {
@@ -2875,6 +3011,8 @@
         };
         requestAnimationFrame(raf);
       }
+    } else if (window.gsap && window.ScrollTrigger) {
+      window.addEventListener("scroll", () => window.ScrollTrigger.update(), { passive: true });
     }
 
     // Hero Staggered Entrance Choreography
@@ -2894,33 +3032,41 @@
         .map((s) => document.querySelector(s))
         .filter(Boolean);
 
-      window.gsap.fromTo(
-        heroTargets,
-        { autoAlpha: 0, y: 20 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.72,
-          stagger: 0.075,
-          ease: "power3.out",
-          clearProps: "transform,opacity,visibility"
-        }
-      );
+      if (heroTargets.length) {
+        lockGsapCards(heroTargets);
+        window.gsap.fromTo(
+          heroTargets,
+          { autoAlpha: 0, y: 16 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.82,
+            stagger: 0.06,
+            ease: "expo.out",
+            force3D: true,
+            clearProps: "transform,opacity,visibility",
+            onComplete: () => unlockGsapCards(heroTargets)
+          }
+        );
+      }
 
       const heroStats = window.gsap.utils.toArray(".hero-stat");
       if (heroStats.length) {
+        lockGsapCards(heroStats);
         window.gsap.fromTo(
           heroStats,
-          { autoAlpha: 0, y: 16, scale: 0.98 },
+          { autoAlpha: 0, y: 14, scale: 0.986 },
           {
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration: 0.62,
-            delay: 0.25,
-            stagger: 0.065,
-            ease: "power3.out",
-            clearProps: "transform,opacity,visibility"
+            duration: 0.74,
+            delay: 0.2,
+            stagger: 0.055,
+            ease: "expo.out",
+            force3D: true,
+            clearProps: "transform,opacity,visibility",
+            onComplete: () => unlockGsapCards(heroStats)
           }
         );
       }
@@ -2939,11 +3085,12 @@
             scale: 1.07,
             yPercent: 3.5,
             ease: "none",
+            force3D: true,
             scrollTrigger: {
               trigger: container,
               start: "top bottom",
               end: "bottom top",
-              scrub: 0.6
+              scrub: 0.55
             }
           }
         );
@@ -2958,6 +3105,7 @@
 
     if (prefersReduced || !window.gsap || !("IntersectionObserver" in window)) {
       cards.forEach((el) => {
+        el.classList.remove("is-gsap-animating");
         el.style.opacity = "";
         el.style.visibility = "";
         el.style.transform = "";
@@ -2973,18 +3121,17 @@
       observer.unobserve(card);
       delete card.dataset.revealed;
       const rect = card.getBoundingClientRect();
-      // Cards already in or above current viewport animate immediately in staggered order;
-      // cards below the fold wait for smooth scroll entry.
       const isFlip = card.classList.contains("flip-3d");
       if (rect.top <= winH * 0.96) {
         card.dataset.revealed = "1";
         immediateBatch.push(card);
       } else {
+        card.classList.add("is-gsap-prep");
         window.gsap.set(
           card,
           isFlip
-            ? { autoAlpha: 0, rotateX: -72, y: 24, transformPerspective: 1000, transformOrigin: "50% 0%" }
-            : { autoAlpha: 0, y: 26, scale: 0.985 }
+            ? { autoAlpha: 0, rotateX: -36, y: 18, scale: 0.986, transformPerspective: 1100, transformOrigin: "50% 0%" }
+            : { autoAlpha: 0, y: 20, scale: 0.988 }
         );
         observer.observe(card);
       }
@@ -2994,34 +3141,43 @@
       const flipNow = immediateBatch.filter((el) => el.classList.contains("flip-3d"));
       const normalNow = immediateBatch.filter((el) => !el.classList.contains("flip-3d"));
       if (normalNow.length) {
+        lockGsapCards(normalNow);
         window.gsap.fromTo(
           normalNow,
-          { autoAlpha: 0, y: 22, scale: 0.988 },
+          { autoAlpha: 0, y: 16, scale: 0.988 },
           {
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration: 0.64,
-            stagger: 0.065,
-            ease: "power3.out",
+            duration: 0.76,
+            stagger: 0.048,
+            ease: "expo.out",
+            force3D: true,
             overwrite: "auto",
-            clearProps: "transform,opacity,visibility"
+            clearProps: "transform,opacity,visibility",
+            onComplete: () => unlockGsapCards(normalNow),
+            onInterrupt: () => unlockGsapCards(normalNow)
           }
         );
       }
       if (flipNow.length) {
+        lockGsapCards(flipNow);
         window.gsap.fromTo(
           flipNow,
-          { autoAlpha: 0, rotateX: -72, y: 24, transformPerspective: 1000, transformOrigin: "50% 0%" },
+          { autoAlpha: 0, rotateX: -36, y: 18, scale: 0.986, transformPerspective: 1100, transformOrigin: "50% 0%" },
           {
             autoAlpha: 1,
             rotateX: 0,
             y: 0,
-            duration: 0.95,
-            stagger: 0.09,
-            ease: "back.out(1.5)",
+            scale: 1,
+            duration: 0.88,
+            stagger: 0.065,
+            ease: "expo.out",
+            force3D: true,
             overwrite: "auto",
-            clearProps: "transform,opacity,visibility"
+            clearProps: "transform,opacity,visibility",
+            onComplete: () => unlockGsapCards(flipNow),
+            onInterrupt: () => unlockGsapCards(flipNow)
           }
         );
       }
@@ -3078,6 +3234,11 @@
       if (catBtn) {
         state.selectedCategory = catBtn.getAttribute("data-cat");
         renderCategoryPills();
+        document.querySelector(`[data-cat="${CSS.escape(state.selectedCategory)}"]`)?.scrollIntoView({
+          behavior: "smooth",
+          inline: "center",
+          block: "nearest"
+        });
         renderCommodities(true);
       }
 
@@ -3085,6 +3246,11 @@
       if (zoneBtn) {
         state.selectedVillageZone = zoneBtn.getAttribute("data-village-zone");
         renderVillageControls();
+        document.querySelector(`[data-village-zone="${CSS.escape(state.selectedVillageZone)}"]`)?.scrollIntoView({
+          behavior: "smooth",
+          inline: "center",
+          block: "nearest"
+        });
         renderVillageDirectory(true);
       }
 
@@ -3133,6 +3299,11 @@
         state.selectedCalendarDateISO = null;
         state.selectedPasaranFilter = pasaranBtn.getAttribute("data-pasaran-filter");
         renderCalendarAndPasaranPills();
+        document.querySelector(`[data-pasaran-filter="${CSS.escape(state.selectedPasaranFilter)}"]`)?.scrollIntoView({
+          behavior: "smooth",
+          inline: "center",
+          block: "nearest"
+        });
         renderMarkets(true);
       }
 
@@ -3164,10 +3335,22 @@
       }
     });
 
-    on("commoditySearch", "input", (e) => {
-      state.searchQuery = e.target.value;
-      renderCommodities(true);
-    });
+    const debounce = (fn, ms = 110) => {
+      let t = 0;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), ms);
+      };
+    };
+
+    on(
+      "commoditySearch",
+      "input",
+      debounce((e) => {
+        state.searchQuery = e.target.value;
+        renderCommodities(true);
+      })
+    );
 
     on("commoditySort", "change", (e) => {
       state.sortBy = e.target.value;
@@ -3181,10 +3364,14 @@
       renderVillageDirectory(false);
     });
 
-    on("villageSearchInput", "input", (e) => {
-      state.villageSearchQuery = e.target.value;
-      renderVillageDirectory(true);
-    });
+    on(
+      "villageSearchInput",
+      "input",
+      debounce((e) => {
+        state.villageSearchQuery = e.target.value;
+        renderVillageDirectory(true);
+      })
+    );
 
     on("recoCommoditySelect", "change", (e) => {
       state.recoCommodityId = e.target.value;
@@ -3192,10 +3379,14 @@
       renderRecommendationSection(true);
     });
 
-    on("marketSearchInput", "input", (e) => {
-      state.marketSearchQuery = e.target.value;
-      renderMarkets(true);
-    });
+    on(
+      "marketSearchInput",
+      "input",
+      debounce((e) => {
+        state.marketSearchQuery = e.target.value;
+        renderMarkets(true);
+      })
+    );
 
     on("btnViewCards", "click", () => {
       state.viewMode = "cards";
@@ -3259,16 +3450,16 @@
     renderHeroAndLiveHeader();
     renderLiveTicker();
     renderCategoryPills();
-    renderCommodities(animateReveal);
-    renderWeatherSection(animateReveal);
+    renderCommodities(false);
+    renderWeatherSection(false);
     renderVillageControls();
     renderVillageSpotlight(animateReveal);
-    renderVillageDirectory(animateReveal);
+    renderVillageDirectory(false);
     renderRecommendationControls();
-    renderRecommendationSection(animateReveal);
+    renderRecommendationSection(false);
     renderQualitySteps();
     renderCalendarAndPasaranPills();
-    renderMarkets(animateReveal);
+    renderMarkets(false);
     initCalculatorOptions();
     updateCalculator();
     renderOfficialDirectory();
@@ -3308,17 +3499,25 @@
     initSoundFX();
     initAnimations();
 
-    // Hold warm shimmer skeletons briefly (~520ms) while racing live data fetch (max 620ms cap so boot never lags)
+    // Hold warm GPU shimmer skeletons briefly (~360ms) while racing live data fetch (max 540ms cap), then cross-dissolve into cards
     if (!prefersReduced) {
-      const skelWindow = new Promise((r) => setTimeout(r, 520));
+      const bar = document.getElementById("pageLoadBar");
+      if (bar) {
+        bar.classList.add("is-mid");
+        setTimeout(() => {
+          if (!bar.classList.contains("is-done")) bar.classList.add("is-progress");
+        }, 140);
+      }
+      const skelWindow = new Promise((r) => setTimeout(r, 360));
       const liveBootRace = Promise.race([
         fetchAutoLiveUpdates({ force: false, skipRender: true }),
-        new Promise((r) => setTimeout(r, 620))
+        new Promise((r) => setTimeout(r, 540))
       ]);
       await Promise.all([skelWindow, liveBootRace]);
+      await dissolveOutSkeletons();
     }
 
-    // Morph skeletons into real interactive cards with smooth staggered entrance & counters
+    // Morph skeletons into real interactive cards with silky expo.out entrance & counters
     renderAllDynamicViews(true);
     enhanceAllSelects();
     initScrollEffects();
