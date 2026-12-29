@@ -183,7 +183,7 @@ window.PASARTANI_DATA = {
       prevPrice: 91500,
       govRefPrice: 85000,
       unit: "kg",
-      moistureStd: "Kadar air maks. 7.5%, fermentasi 5 hari, bebas jamur",
+      moistureStd: "Kadar air maks. 7,5%, fermentasi 5 hari, bebas jamur",
       market_location: "Terminal Ngadirojo Lorok",
       best_time: "05.00 - 08.00 WIB",
       demandLevel: "Sangat Tinggi",
@@ -225,7 +225,7 @@ window.PASARTANI_DATA = {
       prevPrice: 5100,
       govRefPrice: 4800,
       unit: "butir",
-      moistureStd: "Berat kupas > 1.1 kg/butir, batok tua coklat penuh",
+      moistureStd: "Berat kupas di atas 1,1 kg/butir, batok tua cokelat penuh",
       market_location: "Sentra Hadiwarno",
       best_time: "05.00 - 08.00 WIB",
       demandLevel: "Tinggi",
@@ -351,7 +351,7 @@ window.PASARTANI_DATA = {
       prevPrice: 23500,
       govRefPrice: 21000,
       unit: "kg",
-      moistureStd: "Rimpang tua usia > 9 bulan, bebas busuk lunak",
+      moistureStd: "Rimpang tua usia di atas 9 bulan, bebas busuk lunak",
       market_location: "Terminal Ngadirojo Lorok",
       best_time: "04.15 - 07.00 WIB",
       demandLevel: "Tinggi",
@@ -372,7 +372,7 @@ window.PASARTANI_DATA = {
       prevPrice: 7500,
       govRefPrice: 7000,
       unit: "kg",
-      moistureStd: "Bobot minimal 0.5 kg/umbi, tanah sudah disikat kering",
+      moistureStd: "Bobot minimal 0,5 kg/umbi, tanah sudah disikat kering",
       market_location: "Gudang Serap KUD Wiyoro",
       best_time: "07.30 - 14.00 WIB",
       demandLevel: "Sedang",
@@ -669,43 +669,43 @@ window.PASARTANI_DATA = {
 
   trustedReferences: [
     {
-      code: "REF-01",
-      institution: "Kementerian Pertanian RI (Badan Litbang / BRMP Pertanian)",
+      code: "PEDOMAN KEMENTAN",
+      institution: "Kementerian Pertanian RI (BRMP Pertanian)",
       title: "Rekomendasi Pemupukan N, P, dan K Spesifik Lokasi (PHSL) Padi Sawah & Palawija Kab. Pacitan",
       scope: "Acuan takaran Urea, NPK majemuk, bahan organik kompos, penggunaan Bagan Warna Daun (BWD), serta Perangkat Uji Tanah Sawah/Kering (PUTS/PUTK) bersama PPL BPP.",
       url: "https://pertanian.go.id"
     },
     {
-      code: "REF-02",
-      institution: "BMKG (Badan Meteorologi, Klimatologi, dan Geofisika - Staklim Jawa Timur)",
+      code: "AGROKLIMAT BMKG",
+      institution: "BMKG Stasiun Klimatologi Jawa Timur",
       title: "Prakiraan Cuaca Kecamatan & Buletin Dasarian Agroklimat Jawa Timur",
       scope: "Acuan peluang curah hujan harian, kelembapan udara, perencanaan jendela jemur panen pagi, serta waktu aman aplikasi pupuk agar tidak tercuci limpasan hujan.",
       url: "https://www.bmkg.go.id"
     },
     {
-      code: "REF-03",
-      institution: "Pusat Penelitian Kopi dan Kakao Indonesia (Puslitkoka Jember)",
+      code: "PEDOMAN PUSLITKOKA",
+      institution: "Pusat Penelitian Kopi dan Kakao Indonesia (Jember)",
       title: "Pedoman Teknis Budidaya, Pemupukan NPK Berimbang, Fermentasi 5 Hari & Pengendalian PBK Kakao Rakyat",
       scope: "Acuan dosis NPK formula tinggi Kalium (200-300 g/pohon menghasilkan), pembuatan rorak kebun lereng, sarungisasi buah, dan standar biji kakao fermentasi kadar air 7,5%.",
       url: "https://iccri.net"
     },
     {
-      code: "REF-04",
-      institution: "BSIP Tanaman Rempah, Obat & Aromatik (Balittro) dan Balit Palma Kementan",
+      code: "STANDAR BSIP",
+      institution: "BSIP Balittro & Balit Palma Kementan",
       title: "Standar Budidaya Cengkeh Rakyat, Jahe Emprit, Kelapa Dalam & Pengendalian BPKC",
       scope: "Acuan pemupukan cengkeh produktif (300-500 g NPK + 15-30 kg organik/pohon), sanitasi Bakteri Pembuluh Kayu Cengkeh, serta pemupukan kelapa kopra (1-1,5 kg NPK/pohon/tahun).",
       url: "https://perkebunan.bsip.pertanian.go.id"
     },
     {
-      code: "REF-05",
+      code: "PERINGATAN PHT",
       institution: "BPTPH Provinsi Jawa Timur & BBPPTP Surabaya",
       title: "Pedoman Pengendalian Hama Terpadu (PHT) & Peringatan Dini OPT Musim Hujan",
       scope: "Acuan pengendalian ramah lingkungan Wereng Batang Cokelat (jajar legowo & musuh alami), ulat grayak jagung, busuk buah *Phytophthora*, dan kumbang *Oryctes* kelapa.",
       url: "https://ditjenbun.pertanian.go.id"
     },
     {
-      code: "REF-06",
-      institution: "Badan Pusat Statistik (BPS) Kabupaten Pacitan",
+      code: "MONOGRAFI BPS",
+      institution: "Badan Pusat Statistik Kabupaten Pacitan",
       title: "Publikasi Resmi Kecamatan Ngadirojo Dalam Angka (Monografi 18 Desa)",
       scope: "Acuan pembagian 18 desa definitif Kecamatan Ngadirojo, rentang ketinggian 10-750 mdpl, serta pemetaan zona pesisir selatan, lembah Sungai Lorok, dan perbukitan utara.",
       url: "https://pacitankab.bps.go.id"
@@ -844,7 +844,7 @@ window.PASARTANI_DATA = {
     {
       step: "02",
       title: "Takar Kadar Air Agar Bebas Potongan Rafaksi Berlebih",
-      summary: "Gabah GKP standar kadar air maksimal 25%, Cengkeh Kering Lalpari 10-12% (dipatahkan bunyi renyah), Kakao Fermentasi maksimal 7.5%, dan Kopra Putih maksimal 6%."
+      summary: "Gabah GKP standar kadar air maksimal 25%, Cengkeh Kering Lalpari 10-12% (dipatahkan bunyi renyah), Kakao Fermentasi maksimal 7,5%, dan Kopra Putih maksimal 6%."
     },
     {
       step: "03",
