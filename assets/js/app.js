@@ -16,6 +16,300 @@
   const SYNC_TIME_KEY = "pasartani_lorok_last_sync_v1";
   const MY_VILLAGE_KEY = "pasartani_lorok_my_village_v1";
   const AUTO_POLL_INTERVAL_MS = 15 * 60 * 1000;
+  const SOUND_PREF_KEY = "pasartani_lorok_sound_v1";
+
+  /* ---------- Web Audio Sound FX Engine (Synthesized, Zero Audio Files) ---------- */
+
+  const SoundFX = {
+    ctx: null,
+    master: null,
+    unlocked: false,
+    enabled: localStorage.getItem(SOUND_PREF_KEY) !== "0",
+    lastHover: 0,
+
+    ensure() {
+      if (this.ctx) {
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        return this.ctx;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.9;
+      const comp = this.ctx.createDynamicsCompressor();
+      this.master.connect(comp);
+      comp.connect(this.ctx.destination);
+      return this.ctx;
+    },
+
+    tone({ freq, to = 0, type = "sine", dur = 0.08, gain = 0.06, delay = 0 }) {
+      const ctx = this.ctx;
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (to) osc.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    },
+
+    noise({ dur = 0.24, gain = 0.045, from = 500, to = 2600, delay = 0 }) {
+      const ctx = this.ctx;
+      const t0 = ctx.currentTime + delay;
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.Q.value = 1.3;
+      bp.frequency.setValueAtTime(from, t0);
+      bp.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain, t0 + dur * 0.3);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.master);
+      src.start(t0);
+      src.stop(t0 + dur + 0.03);
+    },
+
+    play(type) {
+      if (!this.unlocked) return;
+      if (!this.enabled && type !== "unmute") return;
+      const ctx = this.ensure();
+      if (!ctx) return;
+      if (type === "hover") {
+        const now = performance.now();
+        if (ctx.state !== "running" || now - this.lastHover < 70) return;
+        this.lastHover = now;
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      switch (type) {
+        case "click":
+          this.tone({ freq: 560, to: 360, type: "triangle", dur: 0.07, gain: 0.07 });
+          this.tone({ freq: 1120, type: "sine", dur: 0.035, gain: 0.02 });
+          break;
+        case "pop":
+          this.tone({ freq: 640, to: 1180, type: "sine", dur: 0.075, gain: 0.065 });
+          break;
+        case "calcTick":
+          this.tone({ freq: 880, to: 1320, type: "triangle", dur: 0.065, gain: 0.055 });
+          this.tone({ freq: 1760, type: "sine", dur: 0.05, gain: 0.025, delay: 0.03 });
+          break;
+        case "toggleOpen":
+          this.tone({ freq: 520, type: "triangle", dur: 0.06, gain: 0.05 });
+          this.tone({ freq: 780, type: "triangle", dur: 0.08, gain: 0.05, delay: 0.055 });
+          break;
+        case "toggleClose":
+          this.tone({ freq: 780, type: "triangle", dur: 0.06, gain: 0.05 });
+          this.tone({ freq: 520, type: "triangle", dur: 0.08, gain: 0.045, delay: 0.055 });
+          break;
+        case "whoosh":
+          this.noise({ dur: 0.26, gain: 0.05, from: 450, to: 2800 });
+          break;
+        case "refresh":
+          this.tone({ freq: 300, to: 920, type: "sine", dur: 0.32, gain: 0.05 });
+          this.noise({ dur: 0.3, gain: 0.02, from: 800, to: 3200 });
+          break;
+        case "success":
+          this.tone({ freq: 1046.5, type: "triangle", dur: 0.14, gain: 0.05 });
+          this.tone({ freq: 1318.5, type: "triangle", dur: 0.14, gain: 0.05, delay: 0.07 });
+          this.tone({ freq: 1568, type: "triangle", dur: 0.2, gain: 0.05, delay: 0.14 });
+          break;
+        case "hover":
+          this.tone({ freq: 1500, type: "sine", dur: 0.03, gain: 0.012 });
+          break;
+        case "unmute":
+          this.tone({ freq: 660, type: "sine", dur: 0.08, gain: 0.06 });
+          this.tone({ freq: 990, type: "sine", dur: 0.12, gain: 0.06, delay: 0.07 });
+          break;
+        default:
+          break;
+      }
+    }
+  };
+
+  function updateSoundButtons() {
+    const on = SoundFX.enabled;
+    const headerBtn = document.getElementById("btnSoundToggle");
+    if (headerBtn) {
+      headerBtn.classList.toggle("is-muted", !on);
+      headerBtn.setAttribute("aria-pressed", String(on));
+      headerBtn.setAttribute("aria-label", on ? "Matikan efek suara" : "Nyalakan efek suara");
+    }
+    const drawerBtn = document.getElementById("btnDrawerSound");
+    if (drawerBtn) drawerBtn.setAttribute("aria-pressed", String(on));
+    const drawerLabel = document.getElementById("drawerSoundLabel");
+    if (drawerLabel) drawerLabel.textContent = on ? "Efek Suara: Aktif" : "Efek Suara: Mati";
+    const drawerIcon = document.getElementById("drawerSoundIconUse");
+    if (drawerIcon) drawerIcon.setAttribute("href", on ? "#ico-volume" : "#ico-volume-off");
+  }
+
+  function toggleSound() {
+    SoundFX.enabled = !SoundFX.enabled;
+    localStorage.setItem(SOUND_PREF_KEY, SoundFX.enabled ? "1" : "0");
+    updateSoundButtons();
+    if (SoundFX.enabled) SoundFX.play("unmute");
+    const headerBtn = document.getElementById("btnSoundToggle");
+    if (headerBtn) {
+      headerBtn.classList.remove("is-pulsing");
+      void headerBtn.offsetWidth;
+      headerBtn.classList.add("is-pulsing");
+    }
+  }
+
+  function initSoundFX() {
+    const unlock = () => {
+      SoundFX.unlocked = true;
+      SoundFX.ensure();
+    };
+    document.addEventListener("pointerdown", unlock, { passive: true });
+    document.addEventListener("touchstart", unlock, { passive: true });
+    document.addEventListener("keydown", unlock);
+
+    ["btnSoundToggle", "btnDrawerSound"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", toggleSound);
+    });
+    updateSoundButtons();
+
+    document.addEventListener(
+      "click",
+      (e) => {
+        const t = e.target.closest("button, a, .day-card, .cselect__option");
+        if (!t || t.id === "btnSoundToggle" || t.id === "btnDrawerSound") return;
+        if (t.matches(".btn-split--refresh")) return SoundFX.play("refresh");
+        if (t.matches("[data-step-idx]")) {
+          return SoundFX.play(t.getAttribute("aria-expanded") === "true" ? "toggleClose" : "toggleOpen");
+        }
+        if (t.matches(".preset-btn")) return SoundFX.play("calcTick");
+        if (t.matches(".pill-btn, .cselect__option, .cselect__trigger, .day-card, .view-switch__btn, .ticker-chip")) {
+          return SoundFX.play("pop");
+        }
+        if (t.matches("#btnNavToggle, .nav-drawer__close, .mobile-bottom-nav__item, .main-nav__link, .nav-drawer__link, .back-to-top, [data-scroll-to]")) {
+          return SoundFX.play("whoosh");
+        }
+        SoundFX.play("click");
+      },
+      true
+    );
+
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      let lastEl = null;
+      document.addEventListener(
+        "pointerover",
+        (e) => {
+          const t = e.target.closest(".btn-split, .btn-soft, .card-btn, .pill-btn, .footer-white-pill, .main-nav__link");
+          if (!t || t === lastEl) return;
+          lastEl = t;
+          SoundFX.play("hover");
+        },
+        { passive: true }
+      );
+      document.addEventListener(
+        "pointerout",
+        (e) => {
+          if (lastEl && !lastEl.contains(e.relatedTarget)) lastEl = null;
+        },
+        { passive: true }
+      );
+    }
+  }
+
+  /* ---------- Scroll Counter & Text Highlight Engine ---------- */
+
+  let counterObserver = null;
+  let highlightObserver = null;
+  let scanScheduled = false;
+
+  function runCounter(el) {
+    if (el.dataset.counted === "1") return;
+    el.dataset.counted = "1";
+    const target = Number(el.dataset.count);
+    const prefix = el.dataset.prefix || "";
+    const suffix = el.dataset.suffix || "";
+    const fmt = (n) => `${prefix}${Math.round(n).toLocaleString("id-ID")}${suffix}`;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!Number.isFinite(target) || reduced) {
+      if (Number.isFinite(target)) el.textContent = fmt(target);
+      return;
+    }
+    const dur = Number(el.dataset.duration) || 1250;
+    const start = performance.now();
+    el.textContent = fmt(0);
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      el.textContent = fmt(target * eased);
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = fmt(target);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function scanScrollEffects() {
+    scanScheduled = false;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const counters = document.querySelectorAll('[data-count]:not([data-counted="1"])');
+    const highlights = document.querySelectorAll(
+      ".hero__title em:not(.is-highlighted), .section-title em:not(.is-highlighted), .closing-showcase__title em:not(.is-highlighted), mark.scroll-mark:not(.is-highlighted)"
+    );
+
+    if (reduced || !("IntersectionObserver" in window)) {
+      counters.forEach(runCounter);
+      highlights.forEach((el) => el.classList.add("is-highlighted"));
+      return;
+    }
+
+    if (!counterObserver) {
+      counterObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            counterObserver.unobserve(entry.target);
+            runCounter(entry.target);
+          });
+        },
+        { threshold: 0.15 }
+      );
+    }
+    if (!highlightObserver) {
+      highlightObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            highlightObserver.unobserve(entry.target);
+            entry.target.classList.add("is-highlighted");
+          });
+        },
+        { threshold: 0.35 }
+      );
+    }
+    counters.forEach((el) => counterObserver.observe(el));
+    highlights.forEach((el) => highlightObserver.observe(el));
+  }
+
+  function scheduleScrollEffectsScan() {
+    if (scanScheduled) return;
+    scanScheduled = true;
+    requestAnimationFrame(scanScrollEffects);
+  }
+
+  function initScrollEffects() {
+    scanScrollEffects();
+  }
 
   const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
   const BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -390,6 +684,7 @@
     if (!el) return;
     el.textContent = msg;
     el.classList.remove("is-hidden");
+    SoundFX.play("success");
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => {
       el.classList.add("is-hidden");
@@ -551,7 +846,7 @@
     const topGainer = sortedByGain[0];
     const gainDiff = topGainer.price - topGainer.prevPrice;
 
-    document.getElementById("statTotalCommodities").textContent = `${state.villages.length} Desa • ${state.commodities.length} Komoditas`;
+    document.getElementById("statTotalCommodities").innerHTML = `<span data-count="${state.villages.length}">${state.villages.length}</span> Desa • <span data-count="${state.commodities.length}">${state.commodities.length}</span> Komoditas`;
     document.getElementById("statTodayPasaran").textContent = todayInfo.weton;
     document.getElementById("statOpenMarketsCount").textContent = `${openMarketsToday.length} Pasar Tumpah Aktif`;
     const shortGainerName = topGainer.name
@@ -582,6 +877,8 @@
     if (bulletinEl && state.liveBulletin) {
       bulletinEl.textContent = state.liveBulletin;
     }
+
+    scheduleScrollEffectsScan();
   }
 
   /* ---------- Live Subuh Commodity Marquee Ribbon ---------- */
@@ -695,7 +992,7 @@
         <span class="reco-banner__tag">${svgIcon("cloud-sun", "ico--sm")} <span>${escapeHtml(sourceTag)}</span></span>
         <div class="weather-temp-row" style="margin-top:8px;">
           <span class="weather-icon-badge">${svgIcon(weatherIconName(currentCode))}</span>
-          <span class="weather-temp-big">${currentTemp}°C</span>
+          <span class="weather-temp-big"><span data-count="${currentTemp}" data-suffix="°C">${currentTemp}°C</span></span>
           <div>
             <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;">${escapeHtml(condText)}</div>
             <div style="font-size:0.85rem;color:var(--ink-secondary);">Rentang Harian ${escapeHtml(tempRange)} • Kec. Ngadirojo (10-750 mdpl)</div>
@@ -704,9 +1001,9 @@
       </div>
 
       <div class="weather-meta-pills">
-        <span class="weather-pill">${svgIcon("rain", "ico--sm")} <span>Peluang Hujan: <strong>${rainProb}%</strong></span></span>
-        <span class="weather-pill">${svgIcon("droplet", "ico--sm")} <span>Kelembapan: <strong>${humidity}%</strong></span></span>
-        <span class="weather-pill">${svgIcon("wind", "ico--sm")} <span>Angin: <strong>${windKmh} km/jam</strong></span></span>
+        <span class="weather-pill">${svgIcon("rain", "ico--sm")} <span>Peluang Hujan: <strong data-count="${rainProb}" data-suffix="%">${rainProb}%</strong></span></span>
+        <span class="weather-pill">${svgIcon("droplet", "ico--sm")} <span>Kelembapan: <strong data-count="${humidity}" data-suffix="%">${humidity}%</strong></span></span>
+        <span class="weather-pill">${svgIcon("wind", "ico--sm")} <span>Angin: <strong data-count="${windKmh}" data-suffix=" km/jam">${windKmh} km/jam</strong></span></span>
       </div>
 
       <div style="background:var(--white);padding:14px 16px;border-radius:0 20px 0 20px;">
@@ -737,7 +1034,7 @@
     document.getElementById("forecast5Grid").innerHTML = days5
       .map(
         (d) => `
-        <article class="forecast-day-card gsap-card">
+        <article class="forecast-day-card gsap-card flip-3d">
           <div class="forecast-day-card__head">
             <span class="forecast-day-card__date">${escapeHtml(d.label)}</span>
             ${svgIcon(weatherIconName(d.code))}
@@ -1138,7 +1435,7 @@
             <div>
               <div class="commodity-card__price-row">
                 <div>
-                  <div class="price-main">${formatRupiah(best.price)}<span class="price-unit-inline">/${escapeHtml(item.unit)}</span></div>
+                  <div class="price-main"><span data-count="${best.price}" data-prefix="Rp ">${formatRupiah(best.price)}</span><span class="price-unit-inline">/${escapeHtml(item.unit)}</span></div>
                   <div class="price-unit">Acuan HPP ${formatRupiah(item.govRefPrice)}</div>
                 </div>
                 <div class="sparkline-wrap">
@@ -1261,11 +1558,11 @@
       <div class="reco-highlights">
         <div class="reco-metric">
           <div class="reco-metric__label">Harga Bersih Tertinggi</div>
-          <div class="reco-metric__val">${formatRupiah(winner.net)} / ${escapeHtml(item.unit)}</div>
+          <div class="reco-metric__val"><span data-count="${winner.net}" data-prefix="Rp ">${formatRupiah(winner.net)}</span> / ${escapeHtml(item.unit)}</div>
         </div>
         <div class="reco-metric">
           <div class="reco-metric__label">Selisih Untung / 100 ${escapeHtml(item.unit)}</div>
-          <div class="reco-metric__val" style="color:var(--up-text);">+${formatRupiah(gainPer100)}</div>
+          <div class="reco-metric__val" style="color:var(--up-text);"><span data-count="${gainPer100}" data-prefix="+Rp ">+${formatRupiah(gainPer100)}</span></div>
         </div>
       </div>
     `;
@@ -1289,7 +1586,7 @@
 
             <div style="background:var(--cream);padding:12px 14px;border-radius:0 18px 0 18px;">
               <div style="font-family:var(--font-ui);font-size:0.71rem;font-weight:700;letter-spacing:0.04em;color:var(--ink-muted);text-transform:uppercase;">Harga Bersih (Potong Angkut)</div>
-              <div style="font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:1.45rem;font-weight:700;">${formatRupiah(entry.net)} <span style="font-size:0.84rem;font-weight:600;color:var(--ink-secondary);">/${escapeHtml(item.unit)}</span></div>
+              <div style="font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:1.45rem;font-weight:700;"><span data-count="${entry.net}" data-prefix="Rp ">${formatRupiah(entry.net)}</span> <span style="font-size:0.84rem;font-weight:600;color:var(--ink-secondary);">/${escapeHtml(item.unit)}</span></div>
               <div style="font-size:0.78rem;color:var(--ink-secondary);margin-top:3px;">Harga Beli ${formatRupiah(entry.gross)} • Angkut -${formatRupiah(entry.transport)}</div>
             </div>
 
@@ -1946,6 +2243,7 @@
       renderMarkets(false);
       initCalculatorOptions();
       updateCalculator();
+      scheduleScrollEffectsScan();
       return true;
     }
 
@@ -2099,16 +2397,32 @@
     if (!batch.length) return;
 
     if (window.gsap) {
-      window.gsap.to(batch, {
-        autoAlpha: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.68,
-        stagger: 0.075,
-        ease: "power3.out",
-        overwrite: "auto",
-        clearProps: "transform,opacity,visibility"
-      });
+      const flips = batch.filter((el) => el.classList.contains("flip-3d"));
+      const normals = batch.filter((el) => !el.classList.contains("flip-3d"));
+      if (normals.length) {
+        window.gsap.to(normals, {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.68,
+          stagger: 0.075,
+          ease: "power3.out",
+          overwrite: "auto",
+          clearProps: "transform,opacity,visibility"
+        });
+      }
+      if (flips.length) {
+        window.gsap.to(flips, {
+          autoAlpha: 1,
+          rotateX: 0,
+          y: 0,
+          duration: 0.95,
+          stagger: 0.09,
+          ease: "back.out(1.5)",
+          overwrite: "auto",
+          clearProps: "transform,opacity,visibility"
+        });
+      }
     } else {
       batch.forEach((el) => {
         el.style.opacity = "";
@@ -2291,34 +2605,61 @@
       const rect = card.getBoundingClientRect();
       // Cards already in or above current viewport animate immediately in staggered order;
       // cards below the fold wait for smooth scroll entry.
+      const isFlip = card.classList.contains("flip-3d");
       if (rect.top <= winH * 0.96) {
         card.dataset.revealed = "1";
         immediateBatch.push(card);
       } else {
-        window.gsap.set(card, { autoAlpha: 0, y: 26, scale: 0.985 });
+        window.gsap.set(
+          card,
+          isFlip
+            ? { autoAlpha: 0, rotateX: -72, y: 24, transformPerspective: 1000, transformOrigin: "50% 0%" }
+            : { autoAlpha: 0, y: 26, scale: 0.985 }
+        );
         observer.observe(card);
       }
     });
 
     if (immediateBatch.length) {
-      window.gsap.fromTo(
-        immediateBatch,
-        { autoAlpha: 0, y: 22, scale: 0.988 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.64,
-          stagger: 0.065,
-          ease: "power3.out",
-          overwrite: "auto",
-          clearProps: "transform,opacity,visibility"
-        }
-      );
+      const flipNow = immediateBatch.filter((el) => el.classList.contains("flip-3d"));
+      const normalNow = immediateBatch.filter((el) => !el.classList.contains("flip-3d"));
+      if (normalNow.length) {
+        window.gsap.fromTo(
+          normalNow,
+          { autoAlpha: 0, y: 22, scale: 0.988 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.64,
+            stagger: 0.065,
+            ease: "power3.out",
+            overwrite: "auto",
+            clearProps: "transform,opacity,visibility"
+          }
+        );
+      }
+      if (flipNow.length) {
+        window.gsap.fromTo(
+          flipNow,
+          { autoAlpha: 0, rotateX: -72, y: 24, transformPerspective: 1000, transformOrigin: "50% 0%" },
+          {
+            autoAlpha: 1,
+            rotateX: 0,
+            y: 0,
+            duration: 0.95,
+            stagger: 0.09,
+            ease: "back.out(1.5)",
+            overwrite: "auto",
+            clearProps: "transform,opacity,visibility"
+          }
+        );
+      }
     }
 
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     if (window.AOS) window.AOS.refresh();
+    scheduleScrollEffectsScan();
   }
 
   /* ---------- Event Listeners & Navigation Highlighting ---------- */
@@ -2600,6 +2941,8 @@
     initCardHoverGlow();
     initHeaderScrollState();
     initAnimations();
+    initScrollEffects();
+    initSoundFX();
     startAutoUpdateScheduler();
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

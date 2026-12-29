@@ -1,11 +1,11 @@
-const CACHE_NAME = "pasartani-lorok-v12";
+const CACHE_NAME = "pasartani-lorok-v13";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./assets/css/styles.css?v=12",
-  "./assets/js/data.js?v=12",
-  "./assets/js/app.js?v=12",
+  "./assets/css/styles.css?v=13",
+  "./assets/js/data.js?v=13",
+  "./assets/js/app.js?v=13",
   "./assets/img/icon.svg",
   "./assets/img/hero-komoditas.jpg",
   "./assets/img/petani-panen.jpg",

@@ -19,13 +19,23 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
 
   <!-- Main Editorial Stylesheet -->
-  <link rel="stylesheet" href="./assets/css/styles.css?v=12">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=13">
 </head>
 <body>
   <a href="#konten-utama" class="skip-link">Loncat ke konten utama</a>
 
   <!-- Bespoke Vector SVG Icon Sprite (38 Precision Icons, Zero Raw Unicode) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="ico-volume" viewBox="0 0 24 24">
+      <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+      <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+      <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+    </symbol>
+    <symbol id="ico-volume-off" viewBox="0 0 24 24">
+      <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+      <path d="m16 9 6 6"/>
+      <path d="m22 9-6 6"/>
+    </symbol>
     <symbol id="ico-leaf-brand" viewBox="0 0 24 24">
       <path d="M5 19C5 11.5 9.8 6.2 19 5c0 8.2-4.5 14-11.5 14H5Z" fill="currentColor" stroke="none" opacity="0.22"/>
       <path d="M5 19C5 11.5 9.8 6.2 19 5c0 8.2-4.5 14-11.5 14H5Z"/>
@@ -234,6 +244,10 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="btn-sound" id="btnSoundToggle" aria-pressed="true" aria-label="Matikan efek suara" title="Efek suara">
+            <svg class="ico ico-sound-on" aria-hidden="true"><use href="#ico-volume"/></svg>
+            <svg class="ico ico-sound-off" aria-hidden="true"><use href="#ico-volume-off"/></svg>
+          </button>
           <button type="button" class="btn-soft" id="btnShareSummaryTop" title="Salin Ringkasan Harga Hari Ini" aria-label="Salin Ringkasan Harga Hari Ini">
             <svg class="ico ico--sm" aria-hidden="true"><use href="#ico-copy"/></svg>
             <span>Salin</span>
@@ -332,6 +346,10 @@
 
         <div class="nav-drawer__actions">
           <p class="nav-drawer__label">Aksi Cepat Petani &amp; Petugas</p>
+          <button type="button" class="btn-soft" id="btnDrawerSound" aria-pressed="true">
+            <svg class="ico ico--sm" aria-hidden="true"><use href="#ico-volume" id="drawerSoundIconUse"/></svg>
+            <span id="drawerSoundLabel">Efek Suara: Aktif</span>
+          </button>
           <button type="button" class="btn-soft" id="btnDrawerShare">
             <svg class="ico ico--sm" aria-hidden="true"><use href="#ico-copy"/></svg>
             <span>Salin Buletin Harga Hari Ini</span>
@@ -473,7 +491,7 @@
           </div>
 
           <div class="feature-grid">
-            <a href="#harga" class="feature-tile feature-tile--lead gsap-card" data-scroll-to="#harga">
+            <a href="#harga" class="feature-tile feature-tile--lead gsap-card flip-3d" data-scroll-to="#harga">
               <span class="feature-tile__icon" aria-hidden="true">
                 <svg class="ico"><use href="#ico-tag"/></svg>
               </span>
@@ -490,7 +508,7 @@
               </div>
             </a>
 
-            <a href="#desa-ngadirojo" class="feature-tile gsap-card" data-scroll-to="#desa-ngadirojo">
+            <a href="#desa-ngadirojo" class="feature-tile gsap-card flip-3d" data-scroll-to="#desa-ngadirojo">
               <span class="feature-tile__icon" aria-hidden="true">
                 <svg class="ico"><use href="#ico-map"/></svg>
               </span>
@@ -507,7 +525,7 @@
               </div>
             </a>
 
-            <a href="#cuaca-agroklimat" class="feature-tile gsap-card" data-scroll-to="#cuaca-agroklimat">
+            <a href="#cuaca-agroklimat" class="feature-tile gsap-card flip-3d" data-scroll-to="#cuaca-agroklimat">
               <span class="feature-tile__icon" aria-hidden="true">
                 <svg class="ico"><use href="#ico-cloud-sun"/></svg>
               </span>
@@ -524,7 +542,7 @@
               </div>
             </a>
 
-            <a href="#rekomendasi" class="feature-tile gsap-card" data-scroll-to="#rekomendasi">
+            <a href="#rekomendasi" class="feature-tile gsap-card flip-3d" data-scroll-to="#rekomendasi">
               <span class="feature-tile__icon" aria-hidden="true">
                 <svg class="ico"><use href="#ico-spark"/></svg>
               </span>
@@ -541,7 +559,7 @@
               </div>
             </a>
 
-            <a href="#pasar-tumpah" class="feature-tile gsap-card" data-scroll-to="#pasar-tumpah">
+            <a href="#pasar-tumpah" class="feature-tile gsap-card flip-3d" data-scroll-to="#pasar-tumpah">
               <span class="feature-tile__icon" aria-hidden="true">
                 <svg class="ico"><use href="#ico-store"/></svg>
               </span>
@@ -558,7 +576,7 @@
               </div>
             </a>
 
-            <a href="#kalkulator" class="feature-tile gsap-card" data-scroll-to="#kalkulator">
+            <a href="#kalkulator" class="feature-tile gsap-card flip-3d" data-scroll-to="#kalkulator">
               <span class="feature-tile__icon" aria-hidden="true">
                 <svg class="ico"><use href="#ico-calc"/></svg>
               </span>
@@ -575,7 +593,7 @@
               </div>
             </a>
 
-            <a href="#layanan-resmi" class="feature-tile gsap-card" data-scroll-to="#layanan-resmi">
+            <a href="#layanan-resmi" class="feature-tile gsap-card flip-3d" data-scroll-to="#layanan-resmi">
               <span class="feature-tile__icon" aria-hidden="true">
                 <svg class="ico"><use href="#ico-shield"/></svg>
               </span>
@@ -602,7 +620,7 @@
             <span class="section-eyebrow">PANTAUAN HARGA SUBUH • 4 TITIK SERAP KECAMATAN</span>
             <h2 class="section-title">Daftar Harga <em>Komoditas Hari Ini</em></h2>
             <p class="section-subtitle">
-              Data dikumpulkan petugas Pos Pasar Terminal Ngadirojo, Pasar Induk Lorok, Sentra Hadiwarno, dan KUD Wiyoro setiap subuh tanpa perlu login akun.
+              Data dikumpulkan petugas Pos Pasar Terminal Ngadirojo, <mark class="scroll-mark">Pasar Pahing Lorok</mark>, Sentra Hadiwarno, dan KUD Wiyoro setiap subuh <mark class="scroll-mark">tanpa perlu login akun</mark>.
             </p>
           </div>
 
@@ -786,7 +804,7 @@
             <span class="section-eyebrow">STANDAR TAKARAN &amp; RAFAKSI KECAMATAN</span>
             <h2 class="section-title">Dari Ladang ke <em>Timbangan Resmi</em></h2>
             <p class="section-subtitle">
-              Empat langkah praktis agar petani padi, palawija, cengkeh, kelapa, dan kakao di Lorok memperoleh harga bersih tertinggi tanpa potongan timbangan sepihak.
+              Empat langkah praktis agar petani padi, palawija, cengkeh, kelapa, dan kakao di Lorok memperoleh <mark class="scroll-mark">harga bersih tertinggi</mark> tanpa potongan timbangan sepihak.
             </p>
           </div>
 
@@ -827,7 +845,7 @@
             <span class="section-eyebrow">KALENDER PANCAWARA • 9 TITIK PASAR LOROK &amp; PERBATASAN</span>
             <h2 class="section-title">Jadwal Pasar Tumpah &amp; <em>Pasar Pasaran</em></h2>
             <p class="section-subtitle">
-              Ketuk tanggal pada kalender 14 hari atau saring menurut pasaran Jawa (termasuk Pasar Pahing Lorok dan Pasar Pon Montongan di jalur atas Wonokarto - Ketro).
+              Ketuk tanggal pada kalender 14 hari atau saring menurut pasaran Jawa (termasuk <mark class="scroll-mark">Pasar Pahing Lorok</mark> dan <mark class="scroll-mark">Pasar Pon Montongan</mark> di jalur atas Wonokarto - Ketro).
             </p>
           </div>
 
@@ -993,15 +1011,15 @@
           </div>
 
           <div class="trio-gallery">
-            <figure class="trio-card cut-trio-1 gsap-card" style="margin:0;">
+            <figure class="trio-card cut-trio-1 gsap-card flip-3d" style="margin:0;">
               <img src="./assets/img/pasar-subuh.jpg" alt="Aktivitas transaksi gabah dan rempah di Pasar Tumpah Subuh Terminal Ngadirojo Lorok" class="parallax-img" loading="lazy" width="420" height="460">
               <figcaption class="trio-card__caption">Bongkar Muat Subuh Terminal Ngadirojo (04.15 WIB)</figcaption>
             </figure>
-            <figure class="trio-card cut-trio-2 gsap-card" style="margin:0;">
+            <figure class="trio-card cut-trio-2 gsap-card flip-3d" style="margin:0;">
               <img src="./assets/img/hasil-bumi.jpg" alt="Petani perempuan Lorok memanen kelapa, sayuran, dan rimpang jahe segar" class="parallax-img" loading="lazy" width="420" height="460">
               <figcaption class="trio-card__caption">Hasil Kebun Pesisir &amp; Lembah (Hadiwarno, Sidomulyo, Hadiluwih)</figcaption>
             </figure>
-            <figure class="trio-card cut-trio-3 gsap-card" style="margin:0;">
+            <figure class="trio-card cut-trio-3 gsap-card flip-3d" style="margin:0;">
               <img src="./assets/img/petani-panen.jpg" alt="Sortasi panen kakao, cengkeh, dan jagung tingkat petani Kecamatan Ngadirojo" class="parallax-img" loading="lazy" width="420" height="460">
               <figcaption class="trio-card__caption">Sentra Cengkeh &amp; Kakao Lereng Utara (Wonokarto, Wonoasri, Bogoharjo)</figcaption>
             </figure>
@@ -1204,7 +1222,7 @@
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
 
   <!-- Local Data & Application Controller -->
-  <script src="./assets/js/data.js?v=12"></script>
-  <script src="./assets/js/app.js?v=12"></script>
+  <script src="./assets/js/data.js?v=13"></script>
+  <script src="./assets/js/app.js?v=13"></script>
 </body>
 </html>
