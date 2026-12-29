@@ -16,9 +16,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 
   <!-- Main Editorial Stylesheet -->
-  <link rel="stylesheet" href="./assets/css/styles.css?v=14">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=15">
 </head>
 <body data-page="beranda">
+  <div class="page-load-bar is-progress" id="pageLoadBar" aria-hidden="true"></div>
   <a href="#konten-utama" class="skip-link">Loncat ke konten utama</a>
 
   <!-- Bespoke Vector SVG Icon Sprite (Zero Raw Unicode) -->
@@ -464,15 +465,55 @@
           </div>
 
           <div class="home-pulse-grid" data-aos="fade-up">
-            <div class="home-pulse-card home-pulse-card--warm" id="homeWeatherQuick"></div>
-            <div class="home-pulse-card" id="homeMarketsQuick"></div>
+            <div class="home-pulse-card home-pulse-card--warm" id="homeWeatherQuick"><div class="skel-card skel-card--pulse" aria-hidden="true">
+  <span class="skel-bone" style="width:48%;height:22px;"></span>
+  <span class="skel-bone" style="width:82%;height:34px;"></span>
+  <span class="skel-bone" style="width:92%;height:16px;"></span>
+  <span class="skel-bone" style="width:100%;height:46px;border-radius:11px;"></span>
+</div></div>
+            <div class="home-pulse-card" id="homeMarketsQuick"><div class="skel-card skel-card--pulse" aria-hidden="true">
+  <span class="skel-bone" style="width:48%;height:22px;"></span>
+  <span class="skel-bone" style="width:82%;height:34px;"></span>
+  <span class="skel-bone" style="width:92%;height:16px;"></span>
+  <span class="skel-bone" style="width:100%;height:46px;border-radius:11px;"></span>
+</div></div>
           </div>
 
           <div class="sub-block-bar" data-aos="fade-up">
             <h3 class="sub-block-heading" style="margin:0;">6 Komoditas Unggulan Pagi Ini</h3>
             <a href="./harga.html" class="sub-block-hint" style="color:var(--persimmon-deep);text-decoration:underline;">Lihat semua 16 komoditas di Dashboard Harga</a>
           </div>
-          <div class="commodity-grid" id="homeTopCommoditiesGrid"></div>
+          <div class="commodity-grid" id="homeTopCommoditiesGrid"><div class="skel-card" aria-hidden="true">
+  <div class="skel-row"><span class="skel-bone skel-bone--pill" style="width:74px;height:24px;"></span><span class="skel-bone skel-bone--pill" style="width:106px;height:24px;"></span></div>
+  <div><span class="skel-bone" style="width:78%;height:22px;margin-bottom:8px;"></span><span class="skel-bone" style="width:56%;height:14px;"></span></div>
+  <span class="skel-bone skel-bone--leaf" style="width:100%;height:68px;"></span>
+  <div class="skel-actions"><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span></div>
+</div><div class="skel-card" aria-hidden="true">
+  <div class="skel-row"><span class="skel-bone skel-bone--pill" style="width:74px;height:24px;"></span><span class="skel-bone skel-bone--pill" style="width:106px;height:24px;"></span></div>
+  <div><span class="skel-bone" style="width:78%;height:22px;margin-bottom:8px;"></span><span class="skel-bone" style="width:56%;height:14px;"></span></div>
+  <span class="skel-bone skel-bone--leaf" style="width:100%;height:68px;"></span>
+  <div class="skel-actions"><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span></div>
+</div><div class="skel-card" aria-hidden="true">
+  <div class="skel-row"><span class="skel-bone skel-bone--pill" style="width:74px;height:24px;"></span><span class="skel-bone skel-bone--pill" style="width:106px;height:24px;"></span></div>
+  <div><span class="skel-bone" style="width:78%;height:22px;margin-bottom:8px;"></span><span class="skel-bone" style="width:56%;height:14px;"></span></div>
+  <span class="skel-bone skel-bone--leaf" style="width:100%;height:68px;"></span>
+  <div class="skel-actions"><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span></div>
+</div><div class="skel-card" aria-hidden="true">
+  <div class="skel-row"><span class="skel-bone skel-bone--pill" style="width:74px;height:24px;"></span><span class="skel-bone skel-bone--pill" style="width:106px;height:24px;"></span></div>
+  <div><span class="skel-bone" style="width:78%;height:22px;margin-bottom:8px;"></span><span class="skel-bone" style="width:56%;height:14px;"></span></div>
+  <span class="skel-bone skel-bone--leaf" style="width:100%;height:68px;"></span>
+  <div class="skel-actions"><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span></div>
+</div><div class="skel-card" aria-hidden="true">
+  <div class="skel-row"><span class="skel-bone skel-bone--pill" style="width:74px;height:24px;"></span><span class="skel-bone skel-bone--pill" style="width:106px;height:24px;"></span></div>
+  <div><span class="skel-bone" style="width:78%;height:22px;margin-bottom:8px;"></span><span class="skel-bone" style="width:56%;height:14px;"></span></div>
+  <span class="skel-bone skel-bone--leaf" style="width:100%;height:68px;"></span>
+  <div class="skel-actions"><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span></div>
+</div><div class="skel-card" aria-hidden="true">
+  <div class="skel-row"><span class="skel-bone skel-bone--pill" style="width:74px;height:24px;"></span><span class="skel-bone skel-bone--pill" style="width:106px;height:24px;"></span></div>
+  <div><span class="skel-bone" style="width:78%;height:22px;margin-bottom:8px;"></span><span class="skel-bone" style="width:56%;height:14px;"></span></div>
+  <span class="skel-bone skel-bone--leaf" style="width:100%;height:68px;"></span>
+  <div class="skel-actions"><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span></div>
+</div></div>
 
           <div class="section-cta-bar" data-aos="fade-up">
             <a href="./harga.html" class="btn-split">
@@ -848,7 +889,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
 
   <!-- Local Data & Multi-Page Application Controller -->
-  <script src="./assets/js/data.js?v=14"></script>
-  <script src="./assets/js/app.js?v=14"></script>
+  <script src="./assets/js/data.js?v=15"></script>
+  <script src="./assets/js/app.js?v=15"></script>
 </body>
 </html>

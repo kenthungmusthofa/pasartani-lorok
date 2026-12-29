@@ -2501,6 +2501,10 @@
         fetchLiveNgadirojoWeather();
       }
 
+      if (opts.skipRender) {
+        return true;
+      }
+
       renderHeroAndLiveHeader();
       renderLiveTicker();
       renderCommodities(false);
@@ -2515,12 +2519,16 @@
       return true;
     }
 
-    await fetchLiveNgadirojoWeather();
+    if (!opts.skipRender) {
+      await fetchLiveNgadirojoWeather();
+    }
     return false;
   }
 
-  function startAutoUpdateScheduler() {
-    fetchAutoLiveUpdates({ force: false });
+  function startAutoUpdateScheduler(skipInitialFetch = false) {
+    if (!skipInitialFetch) {
+      fetchAutoLiveUpdates({ force: false });
+    }
 
     setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -2535,6 +2543,98 @@
     });
   }
 
+  /* ---------- Skeleton Shimmer & Page-Open Loading Controller ---------- */
+
+  function buildSkeletonCardHtml(variant = "card") {
+    if (variant === "kpi") {
+      return `<div class="skel-card skel-card--kpi" aria-hidden="true">
+        <div class="skel-row"><span class="skel-bone" style="width:58%;height:12px;"></span><span class="skel-bone" style="width:30px;height:30px;border-radius:0 10px 0 10px;"></span></div>
+        <span class="skel-bone" style="width:74%;height:28px;"></span>
+        <span class="skel-bone" style="width:84%;height:13px;"></span>
+      </div>`;
+    }
+    if (variant === "pulse") {
+      return `<div class="skel-card skel-card--pulse" aria-hidden="true">
+        <span class="skel-bone" style="width:48%;height:22px;"></span>
+        <span class="skel-bone" style="width:82%;height:34px;"></span>
+        <span class="skel-bone" style="width:92%;height:16px;"></span>
+        <span class="skel-bone" style="width:100%;height:46px;border-radius:11px;"></span>
+      </div>`;
+    }
+    return `<div class="skel-card" aria-hidden="true">
+      <div class="skel-row"><span class="skel-bone skel-bone--pill" style="width:74px;height:24px;"></span><span class="skel-bone skel-bone--pill" style="width:106px;height:24px;"></span></div>
+      <div><span class="skel-bone" style="width:78%;height:22px;margin-bottom:8px;"></span><span class="skel-bone" style="width:56%;height:14px;"></span></div>
+      <span class="skel-bone skel-bone--leaf" style="width:100%;height:68px;"></span>
+      <div class="skel-actions"><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span></div>
+    </div>`;
+  }
+
+  function showRefreshSkeletons() {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+    const bar = document.getElementById("pageLoadBar");
+    if (bar) {
+      bar.classList.remove("is-done");
+      bar.classList.add("is-progress");
+    }
+    const targets = [
+      ["commodityGrid", "card", 6],
+      ["homeTopCommoditiesGrid", "card", 6],
+      ["dashKpiGrid", "kpi", 4],
+      ["homeWeatherQuick", "pulse", 1],
+      ["homeMarketsQuick", "pulse", 1],
+      ["recoComparisonGrid", "card", 4],
+      ["villageDirectoryGrid", "card", 6],
+      ["marketCardsGrid", "card", 4],
+      ["forecast5Grid", "kpi", 5],
+      ["calcMarketBreakdown", "kpi", 4]
+    ];
+    targets.forEach(([id, variant, count]) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = buildSkeletonCardHtml(variant).repeat(count);
+    });
+  }
+
+  function finishPageLoadBar() {
+    const bar = document.getElementById("pageLoadBar");
+    if (!bar) return;
+    bar.classList.remove("is-progress");
+    bar.classList.add("is-done");
+  }
+
+  function initPageLinkTransitions() {
+    window.addEventListener("pageshow", () => {
+      document.body.classList.remove("is-page-leaving");
+    });
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest("a[href]");
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const rawHref = link.getAttribute("href") || "";
+      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("http") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) {
+        return;
+      }
+      const destUrl = new URL(link.href, window.location.href);
+      if (destUrl.origin !== window.location.origin || destUrl.pathname === window.location.pathname) return;
+
+      e.preventDefault();
+      if (state.drawerOpen) closeNavDrawer(false);
+      const bar = document.getElementById("pageLoadBar");
+      if (bar) {
+        bar.classList.remove("is-done");
+        bar.classList.add("is-progress");
+      }
+      document.body.classList.add("is-page-leaving");
+      setTimeout(() => {
+        window.location.href = destUrl.href;
+      }, 130);
+    });
+  }
+
   /* ---------- Refresh & Share Bulletin Helpers ---------- */
 
   async function triggerLiveRefresh() {
@@ -2543,18 +2643,18 @@
     refreshBtns.forEach((b) => b.classList.add("is-spinning"));
     if (label) label.textContent = "Menyinkronkan...";
 
-    const synced = await fetchAutoLiveUpdates({ force: true });
+    showRefreshSkeletons();
+    const minSkelWait = new Promise((r) => setTimeout(r, 460));
+    const [synced] = await Promise.all([fetchAutoLiveUpdates({ force: true }), minSkelWait]);
+
     const now = new Date();
     if (!synced) {
       const info = getJavaneseDateInfo(now);
       state.lastSyncLabel = `${info.weton}, ${info.shortDate} • ${formatTimeWIB(now)}`;
       localStorage.setItem(SYNC_TIME_KEY, state.lastSyncLabel);
-      renderHeroAndLiveHeader();
-      renderLiveTicker();
-      renderCommodities(true);
-      renderRecommendationSection(true);
-      updateCalculator();
     }
+    renderAllDynamicViews(true);
+    finishPageLoadBar();
 
     refreshBtns.forEach((b) => b.classList.remove("is-spinning"));
     if (label) label.textContent = "Segarkan Data";
@@ -3155,38 +3255,76 @@
     });
   }
 
-  function renderAllDynamicViews() {
+  function renderAllDynamicViews(animateReveal = false) {
     renderHeroAndLiveHeader();
     renderLiveTicker();
     renderCategoryPills();
-    renderCommodities(false);
-    renderWeatherSection(false);
+    renderCommodities(animateReveal);
+    renderWeatherSection(animateReveal);
     renderVillageControls();
-    renderVillageSpotlight();
-    renderVillageDirectory(false);
+    renderVillageSpotlight(animateReveal);
+    renderVillageDirectory(animateReveal);
     renderRecommendationControls();
-    renderRecommendationSection(false);
+    renderRecommendationSection(animateReveal);
     renderQualitySteps();
     renderCalendarAndPasaranPills();
-    renderMarkets(false);
+    renderMarkets(animateReveal);
     initCalculatorOptions();
     updateCalculator();
     renderOfficialDirectory();
+    if (animateReveal) {
+      refreshScrollAnimations(".gsap-card");
+    }
   }
 
-  /* ---------- Bootstrap ---------- */
+  /* ---------- Bootstrap (Skeleton Shimmer Boot -> Live Morph Reveal) ---------- */
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     hydrateData();
-    renderAllDynamicViews();
+
+    // Populate instant header weton, live ticker, filter controls & custom selects immediately
+    const now = new Date();
+    const todayInfo = getJavaneseDateInfo(now);
+    const liveBadge = document.getElementById("livePasaranBadge");
+    if (liveBadge) {
+      liveBadge.innerHTML = `${svgIcon("store", "ico--sm")} <span><strong>${escapeHtml(todayInfo.weton)}</strong> (${escapeHtml(todayInfo.shortDate)})</span>`;
+    }
+    const terminalStatus = document.getElementById("terminalLiveStatus");
+    if (terminalStatus) {
+      terminalStatus.innerHTML = `${svgIcon("clock", "ico--sm")} <span>${escapeHtml(getTerminalMarketLiveState(now))}</span>`;
+    }
+    renderLiveTicker();
+    renderCategoryPills();
+    renderVillageControls();
+    renderRecommendationControls();
+    renderQualitySteps();
+    initCalculatorOptions();
     enhanceAllSelects();
     bindEvents();
+    initPageLinkTransitions();
     initCardHoverGlow();
     initHeaderScrollState();
-    initAnimations();
-    initScrollEffects();
     initSoundFX();
-    startAutoUpdateScheduler();
+    initAnimations();
+
+    // Hold warm shimmer skeletons briefly (~520ms) while racing live data fetch (max 620ms cap so boot never lags)
+    if (!prefersReduced) {
+      const skelWindow = new Promise((r) => setTimeout(r, 520));
+      const liveBootRace = Promise.race([
+        fetchAutoLiveUpdates({ force: false, skipRender: true }),
+        new Promise((r) => setTimeout(r, 620))
+      ]);
+      await Promise.all([skelWindow, liveBootRace]);
+    }
+
+    // Morph skeletons into real interactive cards with smooth staggered entrance & counters
+    renderAllDynamicViews(true);
+    enhanceAllSelects();
+    initScrollEffects();
+    finishPageLoadBar();
+    startAutoUpdateScheduler(true);
+    fetchLiveNgadirojoWeather();
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

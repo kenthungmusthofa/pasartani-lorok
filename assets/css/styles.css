@@ -344,6 +344,144 @@ textarea:focus-visible,
   animation: contentSwapIn 0.42s var(--ease-out-expo);
 }
 
+/* ==========================================================================
+   SKELETON SHIMMER LOADING SYSTEM & PAGE-OPEN TRANSITION
+   ========================================================================== */
+
+@keyframes skelShimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+@keyframes pageEnterFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+main#konten-utama {
+  animation: pageEnterFade 0.45s var(--ease-out-expo);
+}
+
+body.is-page-leaving main#konten-utama {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.page-load-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  z-index: 220;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--persimmon) 0%, #F59E0B 50%, var(--persimmon-hover) 100%);
+  box-shadow: 0 0 12px rgba(234, 80, 26, 0.55);
+  transform-origin: left center;
+  transform: scaleX(0.18);
+  opacity: 1;
+  transition: transform 0.48s var(--ease-out-expo), opacity 0.32s ease;
+}
+
+.page-load-bar.is-progress {
+  transform: scaleX(0.76);
+}
+
+.page-load-bar.is-done {
+  transform: scaleX(1);
+  opacity: 0;
+}
+
+.skel-bone {
+  display: block;
+  border-radius: 8px;
+  background-color: #EFE3D3;
+  background-image: linear-gradient(
+    100deg,
+    #EFE3D3 20%,
+    #FFFDF9 46%,
+    #F8DEC4 60%,
+    #EFE3D3 78%
+  );
+  background-size: 240% 100%;
+  animation: skelShimmer 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.skel-bone--pill {
+  border-radius: 999px;
+}
+
+.skel-bone--leaf {
+  border-radius: 0 18px 0 18px;
+}
+
+.skel-card {
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(184, 59, 14, 0.13);
+  border-radius: 0 28px 0 28px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 268px;
+  pointer-events: none;
+}
+
+.skel-card--kpi {
+  min-height: 118px;
+  padding: 16px 18px;
+  border-radius: 0 22px 0 22px;
+  gap: 10px;
+}
+
+.skel-card--pulse {
+  min-height: 215px;
+  padding: 24px;
+}
+
+.skel-card--spotlight {
+  min-height: 340px;
+  padding: 26px;
+  border: 1.5px solid rgba(234, 80, 26, 0.25);
+}
+
+.skel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.skel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@keyframes hydratedPopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.is-hydrated-reveal {
+  animation: hydratedPopIn 0.46s var(--ease-out-expo);
+}
+
 /* Scroll Text Highlight: marker sweep under italic accent words & inline scroll-marks */
 .hero__title em,
 .section-title em,

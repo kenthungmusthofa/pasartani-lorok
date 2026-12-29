@@ -227,9 +227,10 @@ function buildShell({ pageKey, title, description, mainContent }) {
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 
   <!-- Main Editorial Stylesheet -->
-  <link rel="stylesheet" href="./assets/css/styles.css?v=14">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=15">
 </head>
 <body data-page="${pageKey}">
+  <div class="page-load-bar is-progress" id="pageLoadBar" aria-hidden="true"></div>
   <a href="#konten-utama" class="skip-link">Loncat ke konten utama</a>
 
 ${SVG_SPRITE}
@@ -535,12 +536,32 @@ ${bottomNavHtml}
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
 
   <!-- Local Data & Multi-Page Application Controller -->
-  <script src="./assets/js/data.js?v=14"></script>
-  <script src="./assets/js/app.js?v=14"></script>
+  <script src="./assets/js/data.js?v=15"></script>
+  <script src="./assets/js/app.js?v=15"></script>
 </body>
 </html>
 `;
 }
+
+const SKEL_CARD = `<div class="skel-card" aria-hidden="true">
+  <div class="skel-row"><span class="skel-bone skel-bone--pill" style="width:74px;height:24px;"></span><span class="skel-bone skel-bone--pill" style="width:106px;height:24px;"></span></div>
+  <div><span class="skel-bone" style="width:78%;height:22px;margin-bottom:8px;"></span><span class="skel-bone" style="width:56%;height:14px;"></span></div>
+  <span class="skel-bone skel-bone--leaf" style="width:100%;height:68px;"></span>
+  <div class="skel-actions"><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span><span class="skel-bone" style="width:100%;height:44px;border-radius:11px;"></span></div>
+</div>`;
+
+const SKEL_KPI = `<div class="skel-card skel-card--kpi" aria-hidden="true">
+  <div class="skel-row"><span class="skel-bone" style="width:58%;height:12px;"></span><span class="skel-bone" style="width:30px;height:30px;border-radius:0 10px 0 10px;"></span></div>
+  <span class="skel-bone" style="width:74%;height:28px;"></span>
+  <span class="skel-bone" style="width:84%;height:13px;"></span>
+</div>`;
+
+const SKEL_PULSE = `<div class="skel-card skel-card--pulse" aria-hidden="true">
+  <span class="skel-bone" style="width:48%;height:22px;"></span>
+  <span class="skel-bone" style="width:82%;height:34px;"></span>
+  <span class="skel-bone" style="width:92%;height:16px;"></span>
+  <span class="skel-bone" style="width:100%;height:46px;border-radius:11px;"></span>
+</div>`;
 
 // ---------------- PAGE 1: index.html (Beranda & Ringkasan Eksekutif) ----------------
 const PAGE_INDEX = buildShell({
@@ -648,15 +669,15 @@ const PAGE_INDEX = buildShell({
           </div>
 
           <div class="home-pulse-grid" data-aos="fade-up">
-            <div class="home-pulse-card home-pulse-card--warm" id="homeWeatherQuick"></div>
-            <div class="home-pulse-card" id="homeMarketsQuick"></div>
+            <div class="home-pulse-card home-pulse-card--warm" id="homeWeatherQuick">${SKEL_PULSE}</div>
+            <div class="home-pulse-card" id="homeMarketsQuick">${SKEL_PULSE}</div>
           </div>
 
           <div class="sub-block-bar" data-aos="fade-up">
             <h3 class="sub-block-heading" style="margin:0;">6 Komoditas Unggulan Pagi Ini</h3>
             <a href="./harga.html" class="sub-block-hint" style="color:var(--persimmon-deep);text-decoration:underline;">Lihat semua 16 komoditas di Dashboard Harga</a>
           </div>
-          <div class="commodity-grid" id="homeTopCommoditiesGrid"></div>
+          <div class="commodity-grid" id="homeTopCommoditiesGrid">${SKEL_CARD.repeat(6)}</div>
 
           <div class="section-cta-bar" data-aos="fade-up">
             <a href="./harga.html" class="btn-split">
@@ -887,7 +908,7 @@ const PAGE_HARGA = buildShell({
             </div>
           </div>
 
-          <div class="dash-kpi-grid" id="dashKpiGrid"></div>
+          <div class="dash-kpi-grid" id="dashKpiGrid">${SKEL_KPI.repeat(4)}</div>
         </div>
       </section>
 
@@ -954,7 +975,7 @@ const PAGE_HARGA = buildShell({
             </div>
           </div>
 
-          <div class="commodity-grid" id="commodityGrid" aria-live="polite"></div>
+          <div class="commodity-grid" id="commodityGrid" aria-live="polite">${SKEL_CARD.repeat(6)}</div>
 
           <div class="table-wrap is-hidden" id="commodityTableWrap">
             <table class="price-table">
@@ -995,8 +1016,8 @@ const PAGE_HARGA = buildShell({
             <div class="filter-pills" id="recoQuickPills"></div>
           </div>
 
-          <div class="reco-banner cut-card" id="recoSummaryBanner" data-aos="fade-up"></div>
-          <div class="reco-grid" id="recoComparisonGrid"></div>
+          <div class="reco-banner cut-card" id="recoSummaryBanner" data-aos="fade-up">${SKEL_PULSE}</div>
+          <div class="reco-grid" id="recoComparisonGrid">${SKEL_CARD.repeat(4)}</div>
         </div>
       </section>`
 });
@@ -1090,13 +1111,13 @@ const PAGE_DESA = buildShell({
             <div class="filter-pills" id="villageZonePills" role="tablist" aria-label="Filter zona topografi 18 desa"></div>
           </div>
 
-          <div class="village-spotlight cut-card" id="villageSpotlightBox" data-aos="fade-up"></div>
+          <div class="village-spotlight cut-card" id="villageSpotlightBox" data-aos="fade-up"><div class="skel-card skel-card--spotlight" aria-hidden="true"><span class="skel-bone" style="width:46%;height:22px;"></span><span class="skel-bone" style="width:62%;height:36px;"></span><span class="skel-bone" style="width:94%;height:18px;"></span><div class="skel-actions"><span class="skel-bone skel-bone--leaf" style="width:100%;height:110px;"></span><span class="skel-bone skel-bone--leaf" style="width:100%;height:110px;"></span></div></div></div>
 
           <div class="sub-block-bar">
             <h3 class="sub-block-heading" style="margin:0;" id="villageCountHeading">Daftar Lengkap 18 Desa Kecamatan Ngadirojo</h3>
             <span class="sub-block-hint">Ketuk kartu desa untuk memuat panduan penuh di atas</span>
           </div>
-          <div class="village-directory-grid" id="villageDirectoryGrid"></div>
+          <div class="village-directory-grid" id="villageDirectoryGrid">${SKEL_CARD.repeat(6)}</div>
         </div>
       </section>`
 });
@@ -1147,7 +1168,7 @@ const PAGE_PASAR = buildShell({
               <span>Kalender Hari Pasaran Jawa (14 Hari ke Depan)</span>
               <span class="pasaran-strip-status" id="selectedDateSummary">Menampilkan semua jadwal pasar</span>
             </div>
-            <div class="pasaran-strip" id="calendar14Strip"></div>
+            <div class="pasaran-strip" id="calendar14Strip">${SKEL_KPI.repeat(7)}</div>
           </div>
 
           <div class="control-panel" data-aos="fade-up">
@@ -1168,7 +1189,7 @@ const PAGE_PASAR = buildShell({
             <div class="filter-pills" id="pasaranFilterPills"></div>
           </div>
 
-          <div class="market-grid" id="marketCardsGrid"></div>
+          <div class="market-grid" id="marketCardsGrid">${SKEL_CARD.repeat(4)}</div>
         </div>
       </section>
 
@@ -1184,14 +1205,14 @@ const PAGE_PASAR = buildShell({
           </div>
 
           <div class="weather-hero-grid" data-aos="fade-up">
-            <div class="weather-now-card cut-peach-steps" id="weatherNowCard"></div>
-            <div class="weather-advice-stack" id="weatherAdviceStack"></div>
+            <div class="weather-now-card cut-peach-steps" id="weatherNowCard">${SKEL_PULSE}</div>
+            <div class="weather-advice-stack" id="weatherAdviceStack">${SKEL_KPI.repeat(3)}</div>
           </div>
 
           <h3 class="sub-block-heading" data-aos="fade-up">
             Prakiraan Cuaca &amp; Rekomendasi Kerja Ladang 5 Hari ke Depan
           </h3>
-          <div class="forecast-5-grid" id="forecast5Grid"></div>
+          <div class="forecast-5-grid" id="forecast5Grid">${SKEL_KPI.repeat(5)}</div>
         </div>
       </section>`
 });
@@ -1280,7 +1301,7 @@ const PAGE_KALKULATOR = buildShell({
               </div>
 
               <h3 class="sub-block-heading" style="margin:0 0 10px;">Perbandingan Bersih di 4 Titik Serap Ngadirojo</h3>
-              <div class="calc-market-rows" id="calcMarketBreakdown"></div>
+              <div class="calc-market-rows" id="calcMarketBreakdown">${SKEL_KPI.repeat(4)}</div>
 
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <button type="button" class="btn-split" id="btnCopyCalcResult">
@@ -1353,11 +1374,11 @@ const PAGE_KALKULATOR = buildShell({
           <div class="official-grid">
             <div>
               <h3 class="sub-block-heading" data-aos="fade-up">Titik Layanan &amp; Pos Timbang Resmi</h3>
-              <div class="facility-list" id="facilityList"></div>
+              <div class="facility-list" id="facilityList">${SKEL_KPI.repeat(3)}</div>
             </div>
             <div>
               <h3 class="sub-block-heading" data-aos="fade-up">Maklumat &amp; Info Resmi 18 Desa</h3>
-              <div class="announcement-list" id="announcementList"></div>
+              <div class="announcement-list" id="announcementList">${SKEL_KPI.repeat(3)}</div>
             </div>
           </div>
 
@@ -1367,7 +1388,7 @@ const PAGE_KALKULATOR = buildShell({
             <p style="margin:0;font-size:0.92rem;color:var(--ink-secondary);">
               Seluruh takaran pupuk, batas kadar air, pengendalian hama terpadu (PHT), dan pembagian zona 18 desa pada portal ini disusun merujuk pada pedoman lembaga resmi berikut.
             </p>
-            <div class="references-grid" id="trustedReferencesGrid"></div>
+            <div class="references-grid" id="trustedReferencesGrid">${SKEL_CARD.repeat(3)}</div>
           </div>
         </div>
       </section>`
