@@ -1,11 +1,11 @@
-const CACHE_NAME = "pasartani-lorok-v11";
+const CACHE_NAME = "pasartani-lorok-v12";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./assets/css/styles.css?v=11",
-  "./assets/js/data.js?v=11",
-  "./assets/js/app.js?v=11",
+  "./assets/css/styles.css?v=12",
+  "./assets/js/data.js?v=12",
+  "./assets/js/app.js?v=12",
   "./assets/img/icon.svg",
   "./assets/img/hero-komoditas.jpg",
   "./assets/img/petani-panen.jpg",
@@ -31,6 +31,11 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.pathname.startsWith("/api/") && reqUrl.searchParams.get("force") === "1") {
+    event.respondWith(fetch(event.request));
+    return;
+  }
   event.respondWith(
     fetch(event.request)
       .then((res) => {

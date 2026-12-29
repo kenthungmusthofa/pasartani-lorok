@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
 
   <!-- Main Editorial Stylesheet -->
-  <link rel="stylesheet" href="./assets/css/styles.css?v=11">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=12">
 </head>
 <body>
   <a href="#konten-utama" class="skip-link">Loncat ke konten utama</a>
@@ -640,8 +640,11 @@
 
             <div class="sync-bar">
               <div class="sync-status">
-                <svg class="ico ico--sm" aria-hidden="true" style="color:var(--persimmon);"><use href="#ico-clock"/></svg>
-                <span>Pembaruan terakhir: <strong id="syncTimestampText">Hari ini, 05.30 WIB</strong> oleh Tim Pos Pasar &amp; BPP Ngadirojo</span>
+                <span class="auto-sync-pill" id="autoSyncBadge">
+                  <span class="auto-sync-pill__dot" aria-hidden="true"></span>
+                  <span id="autoSyncBadgeText">AUTO-SYNC AKTIF</span>
+                </span>
+                <span>Update: <strong id="syncTimestampText">Hari ini, 05.30 WIB</strong> (<span id="syncSourceText">Panel Harga Bapanas Jatim &amp; BPP</span>)</span>
               </div>
               <div class="view-switch" role="group" aria-label="Pilih tampilan daftar harga">
                 <button type="button" class="view-switch__btn is-active" id="btnViewCards">
@@ -653,6 +656,13 @@
                   <span>Tabel Ringkas</span>
                 </button>
               </div>
+            </div>
+
+            <div class="auto-bulletin-strip" id="autoBulletinStrip" aria-live="polite">
+              <span class="auto-bulletin-strip__label">Ringkasan Otomatis Hari Ini</span>
+              <p class="auto-bulletin-strip__text" id="autoBulletinText">
+                Menyinkronkan data harga terkini Panel Harga Bapanas Jawa Timur, prakiraan cuaca Ngadirojo, dan jadwal pasaran Jawa...
+              </p>
             </div>
           </div>
 
@@ -1194,7 +1204,7 @@
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
 
   <!-- Local Data & Application Controller -->
-  <script src="./assets/js/data.js?v=11"></script>
-  <script src="./assets/js/app.js?v=11"></script>
+  <script src="./assets/js/data.js?v=12"></script>
+  <script src="./assets/js/app.js?v=12"></script>
 </body>
 </html>

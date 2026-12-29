@@ -2061,8 +2061,62 @@ select.form-input {
 .sync-status {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   font-weight: 500;
+}
+
+.auto-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--up-bg);
+  border: 1px solid rgba(19, 106, 57, 0.25);
+  color: var(--up-text);
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.auto-sync-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #16A34A;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+  animation: tickerPulse 2s ease-in-out infinite;
+}
+
+.auto-bulletin-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 15px;
+  border-radius: 0 18px 0 18px;
+  background-color: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(200, 59, 11, 0.18);
+  border-left: 4px solid var(--persimmon);
+}
+
+.auto-bulletin-strip__label {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--persimmon-deep);
+}
+
+.auto-bulletin-strip__text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.54;
+  color: var(--ink);
 }
 
 .view-switch {

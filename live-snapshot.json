@@ -1,0 +1,116 @@
+{
+  "ok": true,
+  "syncedAtISO": "2026-12-29T01:32:00.255Z",
+  "syncLabel": "Selasa Kliwon, 29 Des • 08.32 WIB",
+  "pasaran": "Kliwon",
+  "weton": "Selasa Kliwon",
+  "aiEnabled": false,
+  "sources": [
+    "Panel Harga Bapanas Jatim",
+    "Open-Meteo Ngadirojo"
+  ],
+  "bulletin": "Pantauan otomatis Selasa Kliwon (29 Des) tersinkron dengan Panel Harga Bapanas Jawa Timur dan prakiraan cuaca Ngadirojo. Peluang hujan hari ini 88%, atur jadwal jemur pagi dan pilih titik pasar sesuai pasaran Kliwon.",
+  "commodities": {
+    "padi-gkp": {
+      "price": 7300,
+      "prevPrice": 7700,
+      "pricesByMarket": {
+        "terminal-ngadirojo": 7300,
+        "kud-wiyoro": 7250,
+        "pasar-lorok": 7150,
+        "sentra-hadiwarno": 7100
+      },
+      "source": "Panel Harga Bapanas Jatim (Tingkat Petani)"
+    },
+    "padi-gkg": {
+      "price": 8150,
+      "prevPrice": 8700,
+      "pricesByMarket": {
+        "kud-wiyoro": 8150,
+        "terminal-ngadirojo": 8100,
+        "pasar-lorok": 8050,
+        "sentra-hadiwarno": 7950
+      },
+      "source": "Panel Harga Bapanas Jatim (Penggilingan)"
+    },
+    "beras-medium-lorok": {
+      "price": 13250,
+      "prevPrice": 13150,
+      "pricesByMarket": {
+        "pasar-lorok": 13250,
+        "terminal-ngadirojo": 13200,
+        "kud-wiyoro": 13150,
+        "sentra-hadiwarno": 13100
+      },
+      "source": "Panel Harga Bapanas Jatim"
+    },
+    "jagung-pipil": {
+      "price": 6550,
+      "prevPrice": 6900,
+      "pricesByMarket": {
+        "kud-wiyoro": 6550,
+        "terminal-ngadirojo": 6500,
+        "pasar-lorok": 6400,
+        "sentra-hadiwarno": 6350
+      },
+      "source": "Panel Harga Bapanas Jatim (Produsen)"
+    },
+    "kedelai-lokal": {
+      "price": 11250,
+      "prevPrice": 11250,
+      "pricesByMarket": {
+        "pasar-lorok": 11250,
+        "kud-wiyoro": 11200,
+        "terminal-ngadirojo": 11150,
+        "sentra-hadiwarno": 11000
+      },
+      "source": "Panel Harga Bapanas Jatim"
+    }
+  },
+  "weather": {
+    "currentTemp": 30,
+    "humidity": 66,
+    "weatherCode": 1,
+    "windKmh": 4,
+    "todayMin": 25,
+    "todayMax": 31,
+    "rainProb": 88,
+    "daily": {
+      "time": [
+        "2026-12-29",
+        "2026-12-30",
+        "2026-12-31",
+        "2027-01-01",
+        "2027-01-02"
+      ],
+      "weather_code": [
+        80,
+        95,
+        81,
+        51,
+        53
+      ],
+      "temperature_2m_max": [
+        30.7,
+        29.7,
+        29,
+        30.4,
+        30.6
+      ],
+      "temperature_2m_min": [
+        24.5,
+        24,
+        23.8,
+        23.3,
+        23.1
+      ],
+      "precipitation_probability_max": [
+        88,
+        97,
+        55,
+        46,
+        64
+      ]
+    }
+  }
+}

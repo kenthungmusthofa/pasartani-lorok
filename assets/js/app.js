@@ -12,8 +12,10 @@
   "use strict";
 
   const STORAGE_KEY = "pasartani_lorok_overrides_v1";
+  const LIVE_CACHE_KEY = "pasartani_lorok_live_feed_v1";
   const SYNC_TIME_KEY = "pasartani_lorok_last_sync_v1";
   const MY_VILLAGE_KEY = "pasartani_lorok_my_village_v1";
+  const AUTO_POLL_INTERVAL_MS = 15 * 60 * 1000;
 
   const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
   const BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -40,6 +42,10 @@
     activeStepIndex: 0,
     drawerOpen: false,
     lastSyncLabel: "",
+    lastSyncEpoch: 0,
+    liveSourcesLabel: "Panel Harga Bapanas Jatim & BPP",
+    liveBulletin: "",
+    aiEnabled: false,
     lenis: null
   };
 
@@ -425,6 +431,9 @@
   function hydrateData() {
     const raw = window.PASARTANI_DATA;
     const savedOverrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    const cachedLiveFeed = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || "null");
+    const liveCommodities = (cachedLiveFeed && cachedLiveFeed.commodities) || {};
+
     state.markets = raw.markets.map((m) => ({ ...m }));
     state.villages = raw.villages.map((v) => ({ ...v }));
 
@@ -434,24 +443,55 @@
     }
 
     state.commodities = raw.commodities.map((item) => {
-      const ov = savedOverrides[item.id];
-      if (!ov) return { ...item, pricesByMarket: { ...item.pricesByMarket }, history7d: [...item.history7d] };
-      const updatedMarkets = { ...item.pricesByMarket, ...(ov.pricesByMarket || {}) };
-      const topPrice = Math.max(...Object.values(updatedMarkets));
-      const newHistory = [...item.history7d.slice(0, 6), topPrice];
-      return {
+      let base = {
         ...item,
-        price: topPrice,
-        prevPrice: ov.prevPrice ?? item.prevPrice,
-        note: ov.note || item.note,
-        pricesByMarket: updatedMarkets,
-        history7d: newHistory
+        pricesByMarket: { ...item.pricesByMarket },
+        history7d: [...item.history7d]
+      };
+
+      // 1. Apply automatic live feed (Bapanas Jatim / Gemini Grounding) first
+      const liveItem = liveCommodities[item.id];
+      if (liveItem && Number(liveItem.price) > 0) {
+        const updatedMarkets = { ...base.pricesByMarket, ...(liveItem.pricesByMarket || {}) };
+        const topPrice = Math.max(...Object.values(updatedMarkets));
+        const prevPrice = Number(liveItem.prevPrice) > 0 ? Number(liveItem.prevPrice) : base.prevPrice;
+        base = {
+          ...base,
+          price: topPrice,
+          prevPrice,
+          pricesByMarket: updatedMarkets,
+          history7d: [...base.history7d.slice(0, 6), topPrice]
+        };
+      }
+
+      // 2. Local officer manual overrides on this device still take top priority
+      const ov = savedOverrides[item.id];
+      if (!ov) return base;
+      const officerMarkets = { ...base.pricesByMarket, ...(ov.pricesByMarket || {}) };
+      const officerTop = Math.max(...Object.values(officerMarkets));
+      return {
+        ...base,
+        price: officerTop,
+        prevPrice: ov.prevPrice ?? base.prevPrice,
+        note: ov.note || base.note,
+        pricesByMarket: officerMarkets,
+        history7d: [...base.history7d.slice(0, 6), officerTop]
       };
     });
+
+    if (cachedLiveFeed) {
+      if (Array.isArray(cachedLiveFeed.sources) && cachedLiveFeed.sources.length) {
+        state.liveSourcesLabel = cachedLiveFeed.sources.join(" • ");
+      }
+      if (cachedLiveFeed.bulletin) state.liveBulletin = cachedLiveFeed.bulletin;
+      state.aiEnabled = Boolean(cachedLiveFeed.aiEnabled);
+    }
 
     const savedSync = localStorage.getItem(SYNC_TIME_KEY);
     if (savedSync) {
       state.lastSyncLabel = savedSync;
+    } else if (cachedLiveFeed && cachedLiveFeed.syncLabel) {
+      state.lastSyncLabel = cachedLiveFeed.syncLabel;
     } else {
       const now = new Date();
       const info = getJavaneseDateInfo(now);
@@ -529,6 +569,19 @@
       : formatTimeWIB(now);
     document.getElementById("statLastUpdated").textContent = shortTime;
     document.getElementById("syncTimestampText").textContent = state.lastSyncLabel;
+
+    const sourceEl = document.getElementById("syncSourceText");
+    if (sourceEl) sourceEl.textContent = state.liveSourcesLabel;
+
+    const badgeTextEl = document.getElementById("autoSyncBadgeText");
+    if (badgeTextEl) {
+      badgeTextEl.textContent = state.aiEnabled ? "AUTO-SYNC AI + BAPANAS" : "AUTO-SYNC AKTIF";
+    }
+
+    const bulletinEl = document.getElementById("autoBulletinText");
+    if (bulletinEl && state.liveBulletin) {
+      bulletinEl.textContent = state.liveBulletin;
+    }
   }
 
   /* ---------- Live Subuh Commodity Marquee Ribbon ---------- */
@@ -1799,32 +1852,147 @@
     });
   }
 
+  /* ---------- Automatic Live Feed Engine (/api/live-data -> /live-snapshot.json -> Open-Meteo) ---------- */
+
+  function applyLiveWeatherPayload(w) {
+    if (!w || !w.daily || !Array.isArray(w.daily.time)) return false;
+    const days5 = w.daily.time.map((isoStr, idx) => {
+      const [yy, mm, dd] = isoStr.split("-").map(Number);
+      const dt = new Date(yy, mm - 1, dd);
+      const info = getJavaneseDateInfo(dt);
+      const rainProb = Math.round(w.daily.precipitation_probability_max?.[idx] ?? 60);
+      const wCode = w.daily.weather_code?.[idx] ?? 2;
+      return {
+        label: idx === 0 ? `Hari Ini (${info.pasaran})` : `${info.hari} ${info.pasaran}, ${info.shortDate}`,
+        tempMin: Math.round(w.daily.temperature_2m_min?.[idx] ?? 23),
+        tempMax: Math.round(w.daily.temperature_2m_max?.[idx] ?? 30),
+        rainProb,
+        code: wCode,
+        summary: describeWeatherCode(wCode),
+        farmAction: getFarmActionForRainProb(rainProb)
+      };
+    });
+
+    state.weatherLive = {
+      currentTemp: w.currentTemp,
+      currentCode: w.weatherCode,
+      humidity: w.humidity,
+      windKmh: w.windKmh,
+      conditionText: describeWeatherCode(w.weatherCode),
+      todayMin: w.todayMin,
+      todayMax: w.todayMax,
+      todayRainProb: w.rainProb,
+      days5
+    };
+    return true;
+  }
+
+  async function fetchAutoLiveUpdates(opts = {}) {
+    const force = Boolean(opts.force);
+    let payload = null;
+
+    // 1. Try Cloudflare Pages Serverless Live Endpoint (/api/live-data)
+    try {
+      const endpoint = force ? `./api/live-data?force=1&_=${Date.now()}` : "./api/live-data";
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 5500);
+      const res = await fetch(endpoint, {
+        headers: { Accept: "application/json" },
+        cache: force ? "no-store" : "default",
+        signal: controller.signal
+      });
+      clearTimeout(t);
+      if (res.ok && (res.headers.get("content-type") || "").includes("application/json")) {
+        payload = await res.json();
+      }
+    } catch (_e) {
+      // Fallback to static snapshot when running on plain local static server
+    }
+
+    // 2. Fallback to GitHub Actions scheduled /live-snapshot.json
+    if (!payload) {
+      try {
+        const resSnap = await fetch(`./live-snapshot.json?_=${Date.now()}`, { cache: "no-store" });
+        if (resSnap.ok && (resSnap.headers.get("content-type") || "").includes("application/json")) {
+          payload = await resSnap.json();
+        }
+      } catch (_e2) {
+        // Offline mode: retain cached snapshot
+      }
+    }
+
+    if (payload && payload.ok) {
+      localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(payload));
+      if (payload.syncLabel) {
+        state.lastSyncLabel = payload.syncLabel;
+        localStorage.setItem(SYNC_TIME_KEY, payload.syncLabel);
+      }
+      state.lastSyncEpoch = Date.now();
+      hydrateData();
+
+      if (payload.weather) {
+        applyLiveWeatherPayload(payload.weather);
+      } else {
+        fetchLiveNgadirojoWeather();
+      }
+
+      renderHeroAndLiveHeader();
+      renderLiveTicker();
+      renderCommodities(false);
+      renderRecommendationControls();
+      renderRecommendationSection(false);
+      renderWeatherSection(false);
+      renderCalendarAndPasaranPills();
+      renderMarkets(false);
+      initCalculatorOptions();
+      updateCalculator();
+      return true;
+    }
+
+    await fetchLiveNgadirojoWeather();
+    return false;
+  }
+
+  function startAutoUpdateScheduler() {
+    fetchAutoLiveUpdates({ force: false });
+
+    setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchAutoLiveUpdates({ force: false });
+      }
+    }, AUTO_POLL_INTERVAL_MS);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && Date.now() - state.lastSyncEpoch > 5 * 60 * 1000) {
+        fetchAutoLiveUpdates({ force: false });
+      }
+    });
+  }
+
   /* ---------- Refresh & Share Bulletin Helpers ---------- */
 
-  function triggerLiveRefresh() {
+  async function triggerLiveRefresh() {
     const label = document.getElementById("refreshBtnLabel");
     const refreshBtns = document.querySelectorAll(".btn-split--refresh");
     refreshBtns.forEach((b) => b.classList.add("is-spinning"));
-    if (label) label.textContent = "Menyegarkan...";
+    if (label) label.textContent = "Menyinkronkan...";
 
-    fetchLiveNgadirojoWeather();
-
-    setTimeout(() => {
-      const now = new Date();
+    const synced = await fetchAutoLiveUpdates({ force: true });
+    const now = new Date();
+    if (!synced) {
       const info = getJavaneseDateInfo(now);
       state.lastSyncLabel = `${info.weton}, ${info.shortDate} • ${formatTimeWIB(now)}`;
       localStorage.setItem(SYNC_TIME_KEY, state.lastSyncLabel);
-
       renderHeroAndLiveHeader();
       renderLiveTicker();
       renderCommodities(true);
       renderRecommendationSection(true);
       updateCalculator();
+    }
 
-      refreshBtns.forEach((b) => b.classList.remove("is-spinning"));
-      if (label) label.textContent = "Segarkan Data";
-      showToast(`Data harga & cuaca Kecamatan Ngadirojo diperbarui (${formatTimeWIB(now)}).`);
-    }, 420);
+    refreshBtns.forEach((b) => b.classList.remove("is-spinning"));
+    if (label) label.textContent = "Segarkan Data";
+    showToast(`Data harga Bapanas Jatim & cuaca Ngadirojo tersinkron (${formatTimeWIB(now)}).`);
   }
 
   function copyDailySummaryBulletin() {
@@ -2432,7 +2600,7 @@
     initCardHoverGlow();
     initHeaderScrollState();
     initAnimations();
-    fetchLiveNgadirojoWeather();
+    startAutoUpdateScheduler();
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
