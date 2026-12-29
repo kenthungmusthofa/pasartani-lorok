@@ -1648,7 +1648,7 @@
   function showMarketDetailModal(marketId) {
     const m = state.markets.find((x) => x.id === marketId);
     if (!m) return;
-    const mapsQuery = encodeURIComponent(`${m.name} Ngadirojo Pacitan`);
+    const mapsQuery = encodeURIComponent(m.mapsQuery || `${m.name} Ngadirojo Pacitan`);
     openModal(
       "PANDUAN LOKASI & JAM BONGKAR PASAR TUMPAH",
       m.name,

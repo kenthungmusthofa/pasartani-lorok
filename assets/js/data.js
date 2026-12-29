@@ -2,7 +2,7 @@
    DATA RESMI PORTAL PASARTANI NGADIROJO LOROK (KEC. NGADIROJO, KAB. PACITAN)
    Mencakup:
    - 16 Komoditas Utama & 4 Titik Serap Pasar Kecamatan
-   - 8 Jadwal Pasar Tumpah & Hari Pasaran Jawa
+   - 9 Jadwal Pasar Tumpah & Hari Pasaran Jawa (Termasuk Pasar Pahing Lorok & Pasar Pon Montongan)
    - 18 Profil Lengkap Desa se-Kecamatan Ngadirojo (Rekomendasi Panen, Strategi,
      Cuaca Lokal, Dosis Pupuk Resmi, Pengendalian OPT)
    - Rujukan Lembaga Resmi (Kementan, BMKG, Puslitkoka, BSIP Balittro, BPS)
@@ -271,7 +271,7 @@ window.PASARTANI_DATA = {
       market_location: "Gudang Serap KUD Wiyoro",
       best_time: "07.00 - 13.00 WIB",
       demandLevel: "Tinggi",
-      note: "Serapan peternak ayam petelur Blitar masuk rutin hari Pon dan Kliwon.",
+      note: "Serapan peternak ayam petelur Blitar masuk rutin hari Pahing dan Pon.",
       history7d: [5350, 5400, 5450, 5450, 5500, 5550, 5650],
       pricesByMarket: {
         "terminal-ngadirojo": 5600,
@@ -559,7 +559,7 @@ window.PASARTANI_DATA = {
       zone: "Perbukitan & Lereng Utara",
       elevation: "190 - 460 mdpl",
       distanceToTerminal: "5,0 km Barat Laut",
-      nearestMarket: "Pasar Umum Lorok & Terminal Ngadirojo",
+      nearestMarket: "Pasar Pon Montongan, Pasar Umum Lorok & Terminal Ngadirojo",
       recommendedHarvest: ["Cengkeh Kering Lalpari", "Jahe Emprit", "Kakao", "Porang"],
       plantingFocus: "Kebun cengkeh dan kakao lereng perbatasan Tulakan, dikombinasikan tanaman sela jahe emprit dan kunyit bernilai jual tunai cepat.",
       harvestStrategy: "Gabungkan muatan panen cengkeh dan jahe antar-anggota kelompok tani dalam satu pikap subuh pukul 04.00 WIB menuju Terminal Ngadirojo agar biaya angkut turun di bawah Rp 35/kg.",
@@ -601,7 +601,7 @@ window.PASARTANI_DATA = {
       zone: "Perbukitan & Lereng Utara",
       elevation: "380 - 650 mdpl",
       distanceToTerminal: "6,5 km Utara",
-      nearestMarket: "Pasar Pagi Lereng Wonokarto (Wage & Kliwon) & Terminal Ngadirojo",
+      nearestMarket: "Pasar Pon Montongan, Pasar Pagi Wonokarto & Terminal Ngadirojo",
       recommendedHarvest: ["Cengkeh Aromatik Dataran Tinggi", "Kakao Fermentasi", "Porang Umbi", "Jahe Merah/Emprit"],
       plantingFocus: "Agroforestri pegunungan ramah konservasi: cengkeh, kakao, porang bawah tegakan kayu rakyat, serta tanaman rempah bernilai ekonomi tinggi.",
       harvestStrategy: "Karena jarak ke Terminal cukup jauh dan menanjak, utamakan menjual komoditas dalam bentuk **kering simpan** (cengkeh lalpari kadar air 11%, kakao kering 7,5%) sehingga sekali angkut bernilai jutaan rupiah.",
@@ -615,10 +615,10 @@ window.PASARTANI_DATA = {
       zone: "Perbukitan & Lereng Utara",
       elevation: "220 - 480 mdpl",
       distanceToTerminal: "5,2 km Utara-Barat",
-      nearestMarket: "Pasar Pagi Wonokarto & Terminal Ngadirojo Lorok",
+      nearestMarket: "Pasar Pon Montongan, Pasar Wonokarto & Terminal Ngadirojo",
       recommendedHarvest: ["Cengkeh Kering", "Kakao", "Jagung Tegalan", "Pisang Raja/Kepok"],
       plantingFocus: "Perkebunan rakyat cengkeh dan kakao berlapis tanaman penguat teras (rumput pakan ternak & pisang) untuk integrasi tani-ternak kambing/sapi.",
-      harvestStrategy: "Olah kotoran ternak rumah tangga menjadi pupuk kompos kebun untuk memangkas biaya pupuk beli hingga 35%. Jual cengkeh dan kakao ke pengepul besar Terminal pada hari pasaran Pon atau Kliwon.",
+      harvestStrategy: "Olah kotoran ternak rumah tangga menjadi pupuk kompos kebun untuk memangkas biaya pupuk beli hingga 35%. Jual hasil kebun di Pasar Pon Montongan saat hari Pon atau ke Pasar Pahing Lorok di Terminal.",
       localWeatherNote: "Kontur perbukitan miring membutuhkan rorak (lubang resapan) sedalam 40 cm di sela pohon kakao/cengkeh untuk menampung air hujan dan serasah daun.",
       fertilizerAdvice: "Kakao + Integrasi Ternak: Pupuk kandang fermentasi 15 kg/pohon dimasukkan ke dalam rorak + NPK 13-6-27+4 sebanyak 200-250 g/pohon pada awal & akhir musim hujan (Acuan Puslitkoka).",
       pestControl: "Waspada serangan kepik penghisap buah kakao (*Helopeltis* spp.) saat pucuk dan pentil buah keluar; manfaatkan semut hitam kebun sebagai pengendali hayati alami."
@@ -643,10 +643,10 @@ window.PASARTANI_DATA = {
       zone: "Perbukitan & Lereng Utara",
       elevation: "420 - 750 mdpl",
       distanceToTerminal: "5,8 km Utara",
-      nearestMarket: "Pasar Pagi Lereng Wonokarto (Wage & Kliwon)",
+      nearestMarket: "Pasar Pon Montongan (Jalur Ketro) & Pasar Pagi Lereng Wonokarto",
       recommendedHarvest: ["Cengkeh Super Dataran Tinggi", "Jahe Merah & Emprit", "Kakao", "Pisang Pegunungan"],
       plantingFocus: "Sentra cengkeh dataran tinggi berkualitas minyak atsiri tinggi (~700 mdpl) dan rimpang obat (jahe merah/emprit, kapulaga bawah tegakan).",
-      harvestStrategy: "Cengkeh dataran tinggi Wonokarto memiliki bobot bunga padat dan aroma tajam; jangan dicampur dengan cengkeh gugur tanah (ampek) agar mendapat harga premium Lalpari Super Rp 138.500/kg.",
+      harvestStrategy: "Cengkeh dataran tinggi Wonokarto memiliki bobot bunga padat dan aroma tajam; pasarkan partai menengah di Pasar Pon Montongan tiap hari Pon atau turun ke Pasar Pahing Lorok untuk partai karungan Rp 138.500/kg.",
       localWeatherNote: "Titik tertinggi Kecamatan Ngadirojo (hingga 750 mdpl), udara dingin berkabut dan hujan paling awal turun. Wajib gunakan para-para pengering tertutup plastik transparan saat musim hujan.",
       fertilizerAdvice: "Cengkeh Tua Produktif (>10 th): Pupuk organik matang 25-30 kg/pohon + NPK 500 g/pohon/tahun + Boron/mikro dan Dolomit 300 g/pohon untuk mencegah gugur bunga akibat tanah masam pegunungan (Acuan BSIP Balittro).",
       pestControl: "Pantau ketat gejala mati ranting/BPKC dan kutu dompolan putih pada bunga muda; lakukan pemangkasan sanitasi dan sterilisasi gergaji pangkas setiap pindah pohon."
@@ -657,10 +657,10 @@ window.PASARTANI_DATA = {
       zone: "Perbukitan & Lereng Utara",
       elevation: "320 - 620 mdpl",
       distanceToTerminal: "6,2 km Utara",
-      nearestMarket: "Pasar Pagi Wonokarto & Terminal Ngadirojo Lorok",
+      nearestMarket: "Pasar Pon Montongan, Pasar Wonokarto & Terminal Ngadirojo",
       recommendedHarvest: ["Cengkeh Kering", "Jagung Tegalan Lereng", "Singkong / Gaplek Kering", "Kakao"],
       plantingFocus: "Lahan kering perbukitan kapur-pegunungan dengan pola konservasi teras batu/tanaman penguat, jagung hibrida, ubi kayu, dan cengkeh rakyat.",
-      harvestStrategy: "Untuk ubi kayu dan jagung lereng jauh, olah menjadi bentuk kering (gaplek kupas putih bersih & jagung pipil kering 14%) supaya tahan disimpan sambil menunggu harga puncak pasaran Pon di Terminal.",
+      harvestStrategy: "Untuk ubi kayu dan jagung lereng jauh, olah menjadi bentuk kering (gaplek kupas putih bersih & jagung pipil kering 14%) lalu pasarkan ke Pasar Pon Montongan tiap hari Pon atau ke Pasar Pahing Lorok.",
       localWeatherNote: "Solum tanah perbukitan kapur relatif tipis sehingga cepat kering saat jeda hujan (kemarau pendek); mulsa daun kering sangat penting untuk menahan kelembapan akar.",
       fertilizerAdvice: "Lahan Perbukitan Kapur: Wajib pupuk kandang minimal 2-3 ton/ha (atau 20 kg/pohon cengkeh) untuk menambah daya simpan air tanah, ditambah Urea + NPK dibenamkan dalam lubang tugal tertutup (Acuan PUTK Kementan).",
       pestControl: "Cegah erosi hara dan serangan jamur akar putih pada tanaman keras dengan menanam tanaman penutup tanah legum serta aplikasi jamur antagonis *Trichoderma*."
@@ -716,9 +716,10 @@ window.PASARTANI_DATA = {
     {
       id: "mkt-terminal-lorok",
       name: "Pasar Tumpah Subuh Terminal Ngadirojo Lorok",
+      mapsQuery: "Terminal Ngadirojo Lorok Pacitan",
       pasaran: ["Legi", "Pahing", "Pon", "Wage", "Kliwon"],
-      peakPasaran: ["Pon", "Kliwon"],
-      schedule_days: "Setiap Subuh (Puncak Besar: Pon & Kliwon)",
+      peakPasaran: ["Pahing"],
+      schedule_days: "Setiap Subuh (Pasaran Tumpah Besar: Pahing)",
       hours: "03.30 - 07.45 WIB",
       distanceFromTerminal: "0 meter (Pelataran Timur & Selatan Terminal)",
       location_detail: "Sisi Timur & Selatan Terminal Bus Ngadirojo Lorok, tepi Jl. Nasional Pacitan-Trenggalek",
@@ -726,22 +727,39 @@ window.PASARTANI_DATA = {
       crowdStatus: "Sangat Ramai",
       vehicleAccess: "Truk Engkel, Pikap L300, Tossa, Motor Keranjang",
       weighingFacility: "Tersedia Pos Timbang Ulang Resmi Kecamatan",
-      description: "Titik temu utama tengkulak besar lintas kabupaten (Trenggalek, Ponorogo, Tulungagung). Harga beli rata-rata paling tinggi di jam 04.15 - 06.15 WIB sebelum truk berangkat."
+      description: "Titik temu utama tengkulak besar lintas kabupaten (Trenggalek, Ponorogo, Tulungagung). Tumpah ruah paling padat pada hari pasaran Pahing sejak pukul 03.45 WIB."
     },
     {
       id: "mkt-induk-lorok",
-      name: "Pasar Umum Induk Lorok",
-      pasaran: ["Pon", "Kliwon"],
-      peakPasaran: ["Pon", "Kliwon"],
-      schedule_days: "Buka Harian (Hari Pasaran Besar: Pon & Kliwon)",
+      name: "Pasar Lorok (Pasar Pahing Wiyoro - Ngadirojo)",
+      mapsQuery: "Pasar Lorok Ngadirojo Pacitan",
+      pasaran: ["Pahing", "Kliwon"],
+      peakPasaran: ["Pahing"],
+      schedule_days: "Buka Harian (Puncak Pasaran Pahing)",
       hours: "04.30 - 11.30 WIB",
-      distanceFromTerminal: "350 meter Barat Terminal Ngadirojo",
-      location_detail: "Kompleks Pasar Umum Lorok, Desa Ngadirojo, jalur utama pusat kecamatan",
+      distanceFromTerminal: "Berhadapan Langsung Barat Terminal Lorok",
+      location_detail: "Kawasan Pasar Lorok (Desa Wiyoro - Ngadirojo), berhadapan langsung dengan Terminal Lorok",
       topCommodities: ["Beras Lokal", "Kedelai", "Cengkeh Basah", "Kacang Tanah", "Singkong"],
       crowdStatus: "Ramai",
       vehicleAccess: "Pikap, Becak Barang, Motor Bronjong",
       weighingFacility: "Timbangan Duduk Kios Tetap Tertera Tera Ulang",
-      description: "Cocok untuk petani dengan volume panen menengah (10 - 150 kg) yang butuh transaksi tunai cepat di kios pengepul tetap."
+      description: "Dikenal warga sebagai Pasar Pahing Lorok karena puncak keramaian pedagang hasil bumi, perajin jajanan tradisional, dan pengepul kios tumpah ruah setiap siklus hari Pahing."
+    },
+    {
+      id: "mkt-pon-montongan",
+      name: "Pasar Pon Montongan (Jalur Lereng Wonokarto - Ketro)",
+      mapsQuery: "Pasar Montongan Ketro Tulakan Pacitan",
+      pasaran: ["Pon"],
+      peakPasaran: ["Pon"],
+      schedule_days: "Khusus Pasaran Pon (5 Hari Sekali)",
+      hours: "04.45 - 11.00 WIB",
+      distanceFromTerminal: "9,5 km Utara (Rute Lorok - Wonokarto - Montongan)",
+      location_detail: "Dusun Montongan, Desa Ketro, Kec. Tulakan (Perbatasan langsung jalur pegunungan Wonokarto Ngadirojo - tembusan Ngrayun Ponorogo)",
+      topCommodities: ["Cengkeh", "Jahe Emprit", "Kakao", "Sayur Pegunungan", "Pisang Raja", "Anyaman Bambu"],
+      crowdStatus: "Sangat Ramai Pasaran Pon",
+      vehicleAccess: "Pikap Gardan Kuat, Truk Engkel Jalur Pegunungan, Motor Kebun",
+      weighingFacility: "Timbangan Duduk & Dacin Pedagang Pengepul Pon",
+      description: "Pasar tradisional pegunungan legendaris bernuansa tempo dulu yang hanya buka tiap pasaran Pon. Menjadi pusat jual-beli hasil bumi petani lereng utara Ngadirojo (Wonokarto, Wonoasri, Wonosobo, Tanjung Lor, Wonodadi) dan pedagang perbatasan Pacitan-Ponorogo."
     },
     {
       id: "mkt-hadiwarno",
